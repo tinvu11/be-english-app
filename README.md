@@ -97,6 +97,21 @@ make compose-up-integration-test
 make compose-up-all 
 ```
 
+### Google Play IAP in Docker
+
+Place the Google Play service account file at `google-play-service-account.json`
+in the project directory. Compose mounts it read-only and sets
+`GOOGLE_PLAY_CREDENTIALS_FILE=/run/secrets/google-play-service-account.json` for
+the app. The `.env` value of `GOOGLE_PLAY_CREDENTIALS_FILE` is used only when
+running the Go binary directly.
+
+Set `IAP_ENABLED=false` in `.env` to run without Google Play IAP initialization.
+After configuration changes, recreate the app container:
+
+```sh
+docker compose up -d --no-deps --force-recreate app
+```
+
 ### Azure Speech for shadowing
 
 Set `AZURE_SPEECH_ENDPOINT` and `AZURE_SPEECH_KEY` in the server's `.env`.
