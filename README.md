@@ -97,6 +97,30 @@ make compose-up-integration-test
 make compose-up-all 
 ```
 
+### Azure Speech for shadowing
+
+Set `AZURE_SPEECH_ENDPOINT` and `AZURE_SPEECH_KEY` in the server's `.env`.
+`AZURE_SPEECH_TIMEOUT_SECONDS` defaults to `30`. Docker Compose passes these
+variables to the `app` container; the Go binary reads its process environment
+and does not load `.env` itself.
+
+After changing these settings or updating `docker-compose.yml`, recreate the
+app container from the project directory:
+
+```sh
+docker compose up -d --no-deps --force-recreate app
+```
+
+`docker compose restart app` does not apply environment changes. Check that
+both values are present without printing the key:
+
+```sh
+docker compose exec app sh -c 'test -n "$AZURE_SPEECH_ENDPOINT" && test -n "$AZURE_SPEECH_KEY" && echo "Azure Speech configuration present"'
+```
+
+The API returns `503` with `pronunciation assessment is not configured` when
+either value is empty. This happens before any request to Azure.
+
 ### YouTube cookies for yt-dlp
 
 When YouTube requires a signed-in session, put a Netscape cookie file or a JSON
