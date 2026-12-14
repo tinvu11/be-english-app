@@ -1,0 +1,727 @@
+@startuml 04-vocabulary-learning
+' Generated from Go AST; reviewed against internal/app/app.go and SQL migrations.
+title Tu vung, bo tu, tom tat va quiz
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype polyline
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classFontSize 13
+skinparam nodesep 35
+skinparam ranksep 55
+hide circle
+package "internal/entity" as P_internal_entity #E7F3E8 {
+  class "Caption" as T_internal_entity_Caption <<entity>> {
+  {field} + ID : int64
+  {field} + VideoID : int64
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Content : string
+  {field} + PinyinOrFurigana : string
+  {field} + Translations : []CaptionTranslation
+  {field} + CreatedAt : time.Time
+  }
+  class "CaptionFilter" as T_internal_entity_CaptionFilter <<entity>> {
+  {field} + Limit : int
+  {field} + Offset : int
+  }
+  class "CaptionInput" as T_internal_entity_CaptionInput <<entity>> {
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Content : string
+  {field} + PinyinOrFurigana : string
+  {field} + Translations : []CaptionTranslationInput
+  }
+  class "CaptionList" as T_internal_entity_CaptionList <<entity>> {
+  {field} + Items : []Caption
+  {field} + Total : int
+  }
+  class "CaptionText" as T_internal_entity_CaptionText <<entity>> {
+  {field} + CaptionID : int64
+  {field} + Order : int
+  {field} + Text : string
+  }
+  class "CaptionTranslation" as T_internal_entity_CaptionTranslation <<entity>> {
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + LanguageName : string
+  {field} + Text : string
+  }
+  class "CaptionTranslationInput" as T_internal_entity_CaptionTranslationInput <<entity>> {
+  {field} + LanguageID : int
+  {field} + Text : string
+  }
+  class "CaptionTranslationRequest" as T_internal_entity_CaptionTranslationRequest <<entity>> {
+  {field} + SourceLanguage : string
+  {field} + TargetLanguage : string
+  {field} + Items : []CaptionText
+  }
+  class "CaptionTranslationUpsert" as T_internal_entity_CaptionTranslationUpsert <<entity>> {
+  {field} + CaptionID : int64
+  {field} + Text : string
+  }
+  class "DictationProgress" as T_internal_entity_DictationProgress <<entity>> {
+  {field} + VideoID : int64
+  {field} + CaptionID : int64
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Content : string
+  {field} + CompletedAt : time.Time
+  }
+  class "DictationProgressList" as T_internal_entity_DictationProgressList <<entity>> {
+  {field} + Items : []DictationProgress
+  {field} + Total : int
+  }
+  class "DictionaryEntry" as T_internal_entity_DictionaryEntry <<entity>> {
+  {field} + ID : int64
+  {field} + Word : string
+  {field} + SourceLanguageID : int
+  {field} + TargetLanguageID : int
+  {field} + PhoneticOrPinyin : string
+  {field} + PartOfSpeech : string
+  {field} + AudioURL : string
+  {field} + Meaning : string
+  {field} + Example1Sentence : string
+  {field} + Example1Translation : string
+  {field} + Example2Sentence : string
+  {field} + Example2Translation : string
+  {field} + CreatedAt : time.Time
+  }
+  class "DictionaryInput" as T_internal_entity_DictionaryInput <<entity>> {
+  {field} + Word : string
+  {field} + SourceLanguageID : int
+  {field} + TargetLanguageID : int
+  {field} + PhoneticOrPinyin : string
+  {field} + PartOfSpeech : string
+  {field} + AudioURL : string
+  {field} + Meaning : string
+  {field} + Example1Sentence : string
+  {field} + Example1Translation : string
+  {field} + Example2Sentence : string
+  {field} + Example2Translation : string
+  }
+  class "GeneratedLocalizedContent" as T_internal_entity_GeneratedLocalizedContent <<entity>> {
+  {field} + Summary : string
+  {field} + Vocabulary : []GeneratedVocabulary
+  }
+  class "GeneratedQuiz" as T_internal_entity_GeneratedQuiz <<entity>> {
+  {field} + Question : string
+  {field} + Options : []string
+  {field} + CorrectOption : int
+  {field} + Explanation : string
+  }
+  class "GeneratedVocabulary" as T_internal_entity_GeneratedVocabulary <<entity>> {
+  {field} + Word : string
+  {field} + PhoneticOrPinyin : string
+  {field} + PartOfSpeech : string
+  {field} + Meaning : string
+  {field} + Example1Sentence : string
+  {field} + Example1Translation : string
+  {field} + Example2Sentence : string
+  {field} + Example2Translation : string
+  }
+  class "Language" as T_internal_entity_Language <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + Name : string
+  {field} + FlagEmoji : string
+  {field} + IsLearnable : bool
+  {field} + IsActive : bool
+  {field} + CreatedAt : time.Time
+  }
+  class "LearningCaption" as T_internal_entity_LearningCaption <<entity>> {
+  {field} + Order : int
+  {field} + Text : string
+  }
+  class "LearningQuiz" as T_internal_entity_LearningQuiz <<entity>> {
+  {field} + ID : int64
+  {field} + Order : int
+  {field} + Question : string
+  {field} + Options : []LearningQuizOption
+  {field} + CorrectOption : int
+  {field} + Explanation : string
+  }
+  class "LearningQuizOption" as T_internal_entity_LearningQuizOption <<entity>> {
+  {field} + Order : int
+  {field} + Content : string
+  }
+  class "LocalizedContentGenerationRequest" as T_internal_entity_LocalizedContentGenerationRequest <<entity>> {
+  {field} + SourceLanguageCode : string
+  {field} + SourceLanguageName : string
+  {field} + TargetLanguageCode : string
+  {field} + TargetLanguageName : string
+  {field} + Captions : []LearningCaption
+  }
+  class "QuizGenerationRequest" as T_internal_entity_QuizGenerationRequest <<entity>> {
+  {field} + SourceLanguageCode : string
+  {field} + Captions : []LearningCaption
+  }
+  class "TranslatedCaption" as T_internal_entity_TranslatedCaption <<entity>> {
+  {field} + CaptionID : int64
+  {field} + Order : int
+  {field} + Text : string
+  }
+  class "UnlearnedVocabularyFilter" as T_internal_entity_UnlearnedVocabularyFilter <<entity>> {
+  {field} + VocabSetID : *int64
+  {field} + Limit : *int
+  }
+  class "User" as T_internal_entity_User <<entity>> {
+  {field} + ID : string
+  {field} + FirebaseUID : string
+  {field} + Username : string
+  {field} + Email : string
+  {field} + Role : string
+  {field} + AvatarURL : string
+  {field} + NativeLanguageID : *int
+  {field} + TargetLanguageID : *int
+  {field} + IsActive : bool
+  {field} + PremiumUntil : *time.Time
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "UserVideo" as T_internal_entity_UserVideo <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + YouTubeID : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + LevelCode : string
+  {field} + LastPositionSeconds : int
+  {field} + LastWatchedAt : time.Time
+  {field} + SavedAt : time.Time
+  }
+  class "UserVideoList" as T_internal_entity_UserVideoList <<entity>> {
+  {field} + Items : []UserVideo
+  {field} + Total : int
+  }
+  class "UserVocabulary" as T_internal_entity_UserVocabulary <<entity>> {
+  {field} + ID : int64
+  {field} + VocabSetID : int64
+  {field} + CaptionID : *int64
+  {field} + Entry : DictionaryEntry
+  {field} + IsLearned : bool
+  {field} + LearnedAt : *time.Time
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "UserVocabularyFilter" as T_internal_entity_UserVocabularyFilter <<entity>> {
+  {field} + VocabSetID : *int64
+  {field} + Search : string
+  }
+  class "UserVocabularyInput" as T_internal_entity_UserVocabularyInput <<entity>> {
+  {field} + DictionaryID : int64
+  {field} + VocabSetID : int64
+  {field} + CaptionID : *int64
+  }
+  class "UserVocabularyUpdate" as T_internal_entity_UserVocabularyUpdate <<entity>> {
+  {field} + VocabSetID : int64
+  {field} + CaptionID : *int64
+  {field} + IsLearned : bool
+  }
+  class "Video" as T_internal_entity_Video <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + YouTubeID : string
+  {field} + VideoURL : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + Status : string
+  {field} + Language : VideoLanguage
+  {field} + Level : VideoLevel
+  {field} + Channel : VideoChannel
+  {field} + Topics : []VideoTopic
+  {field} + CaptionAvailability : VideoCaptionAvailability
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "VideoCaptionAvailability" as T_internal_entity_VideoCaptionAvailability <<entity>> {
+  {field} + CaptionCount : int
+  {field} + HasOriginal : bool
+  {field} + Translations : []VideoCaptionTranslationAvailability
+  }
+  class "VideoCaptionTranslationAvailability" as T_internal_entity_VideoCaptionTranslationAvailability <<entity>> {
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + LanguageName : string
+  {field} + TranslatedCaptionCount : int
+  {field} + IsComplete : bool
+  }
+  class "VideoChannel" as T_internal_entity_VideoChannel <<entity>> {
+  {field} + ID : int
+  {field} + ChannelYouTubeID : string
+  {field} + Name : string
+  {field} + AvatarURL : string
+  }
+  class "VideoFilter" as T_internal_entity_VideoFilter <<entity>> {
+  {field} + LanguageID : *int
+  {field} + LevelID : *int
+  {field} + ChannelID : *int
+  {field} + TopicID : *int
+  {field} + Status : string
+  {field} + Search : string
+  {field} + OnlyActiveChannels : bool
+  {field} + OnlyLearnableLanguages : bool
+  {field} + PerChannelLimit : int
+  {field} + Limit : int
+  {field} + Offset : int
+  }
+  class "VideoInput" as T_internal_entity_VideoInput <<entity>> {
+  {field} + Title : string
+  {field} + YouTubeID : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + Status : string
+  {field} + LanguageID : int
+  {field} + LevelID : int
+  {field} + ChannelID : int
+  {field} + TopicIDs : []int
+  }
+  class "VideoLanguage" as T_internal_entity_VideoLanguage <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + Name : string
+  {field} + FlagEmoji : string
+  }
+  class "VideoLearningContent" as T_internal_entity_VideoLearningContent <<entity>> {
+  {field} + VideoID : int64
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + Summary : string
+  {field} + Quizzes : []LearningQuiz
+  {field} + Vocabulary : []DictionaryEntry
+  }
+  class "VideoLevel" as T_internal_entity_VideoLevel <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + Name : string
+  }
+  class "VideoList" as T_internal_entity_VideoList <<entity>> {
+  {field} + Items : []Video
+  {field} + Total : int
+  }
+  class "VideoState" as T_internal_entity_VideoState <<entity>> {
+  {field} + Watched : bool
+  {field} + Saved : bool
+  {field} + LastPositionSeconds : int
+  }
+  class "VideoSummary" as T_internal_entity_VideoSummary <<entity>> {
+  {field} + VideoID : int64
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + Content : string
+  {field} + CreatedAt : time.Time
+  }
+  class "VideoTopic" as T_internal_entity_VideoTopic <<entity>> {
+  {field} + ID : int
+  {field} + Slug : string
+  {field} + Name : string
+  {field} + IconURL : string
+  }
+  class "VocabularyCategorySummary" as T_internal_entity_VocabularyCategorySummary <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + ColorHex : string
+  {field} + TotalWords : int
+  {field} + LearnedWords : int
+  {field} + UnlearnedWords : int
+  }
+  class "VocabularyLanguages" as T_internal_entity_VocabularyLanguages <<entity>> {
+  {field} + SourceLanguageID : int
+  {field} + TargetLanguageID : int
+  }
+  class "VocabularyLookupResult" as T_internal_entity_VocabularyLookupResult <<entity>> {
+  {field} + Entry : DictionaryEntry
+  {field} + Reused : bool
+  }
+  class "VocabularyOverview" as T_internal_entity_VocabularyOverview <<entity>> {
+  {field} + TotalWords : int
+  {field} + LearnedWords : int
+  {field} + UnlearnedWords : int
+  {field} + Categories : []VocabularyCategorySummary
+  }
+  class "VocabularySet" as T_internal_entity_VocabularySet <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + ColorHex : string
+  {field} + SourceLanguageID : int
+  {field} + TargetLanguageID : int
+  {field} + WordCount : int
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "VocabularyTranslation" as T_internal_entity_VocabularyTranslation <<entity>> {
+  {field} + PhoneticOrPinyin : string
+  {field} + PartOfSpeech : string
+  {field} + Meaning : string
+  {field} + Example1Sentence : string
+  {field} + Example1Translation : string
+  {field} + Example2Sentence : string
+  {field} + Example2Translation : string
+  }
+  class "VocabularyTranslationRequest" as T_internal_entity_VocabularyTranslationRequest <<entity>> {
+  {field} + Word : string
+  {field} + SourceLanguageCode : string
+  {field} + SourceLanguageName : string
+  {field} + TargetLanguageCode : string
+  {field} + TargetLanguageName : string
+  }
+  class "YouTubeVideoPreview" as T_internal_entity_YouTubeVideoPreview <<entity>> {
+  {field} + YouTubeID : string
+  {field} + Title : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + ChannelYouTubeID : string
+  {field} + ChannelName : string
+  }
+}
+package "internal/gateway" as P_internal_gateway #E0F3F5 {
+  interface "LearningContentGenerator" as T_internal_gateway_LearningContentGenerator {
+  {method} + GenerateQuizzes(ctx context.Context, input entity.QuizGenerationRequest) ([]entity.GeneratedQuiz, error)
+  {method} + GenerateLocalizedContent(ctx context.Context, input entity.LocalizedContentGenerationRequest) (entity.GeneratedLocalizedContent, error)
+  }
+  interface "VocabularyTranslator" as T_internal_gateway_VocabularyTranslator {
+  {method} + TranslateVocabulary(ctx context.Context, input entity.VocabularyTranslationRequest) (entity.VocabularyTranslation, error)
+  }
+}
+package "internal/gateway/deepseek" as P_internal_gateway_deepseek #E0F3F5 {
+  class "Client" as T_internal_gateway_deepseek_Client {
+  {field} - config : Config
+  {field} - http : *http.Client
+  --
+  {method} + TranslateCaptions(ctx context.Context, input entity.CaptionTranslationRequest) ([]entity.TranslatedCaption, error)
+  {method} - do(ctx context.Context, body []byte) (string, bool, error)
+  {method} + TranslateVocabulary(ctx context.Context, input entity.VocabularyTranslationRequest) (entity.VocabularyTranslation, error)
+  {method} + GenerateQuizzes(ctx context.Context, input entity.QuizGenerationRequest) ([]entity.GeneratedQuiz, error)
+  {method} + GenerateLocalizedContent(ctx context.Context, input entity.LocalizedContentGenerationRequest) (entity.GeneratedLocalizedContent, error)
+  {method} - generateJSON(ctx context.Context, system string, input, target any) error
+  }
+  class "Config" as T_internal_gateway_deepseek_Config {
+  {field} + BaseURL : string
+  {field} + APIKey : string
+  {field} + Model : string
+  {field} + MaxRetries : int
+  }
+}
+package "internal/repo" as P_internal_repo #F5E7F6 {
+  interface "CaptionRepo" as T_internal_repo_CaptionRepo {
+  {method} + ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+  {method} + CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + ImportCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ImportCaptionsIfEmpty(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ReplaceCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + UpdateCaption(ctx context.Context, videoID, captionID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + DeleteCaption(ctx context.Context, videoID, captionID int64) error
+  {method} + ListCaptionsForTranslation(ctx context.Context, videoID int64, targetLanguageID int, missingOnly bool) ([]entity.Caption, int, error)
+  {method} + UpsertTranslations(ctx context.Context, videoID int64, languageID int, items []entity.CaptionTranslationUpsert) error
+  }
+  interface "DictionaryRepo" as T_internal_repo_DictionaryRepo {
+  {method} + FindDictionaryEntry(ctx context.Context, word string, sourceLanguageID, targetLanguageID int) (entity.DictionaryEntry, error)
+  {method} + UpsertDictionaryEntry(ctx context.Context, input entity.DictionaryInput) (entity.DictionaryEntry, bool, error)
+  {method} + GetVocabularyOverview(ctx context.Context, userID string, languages entity.VocabularyLanguages) (entity.VocabularyOverview, error)
+  {method} + CreateVocabularySet(ctx context.Context, userID, title, colorHex string, languages entity.VocabularyLanguages) (entity.VocabularySet, error)
+  {method} + ListVocabularySets(ctx context.Context, userID string, languages entity.VocabularyLanguages) ([]entity.VocabularySet, error)
+  {method} + UpdateVocabularySet(ctx context.Context, userID string, id int64, title, colorHex string, languages entity.VocabularyLanguages) (entity.VocabularySet, error)
+  {method} + DeleteVocabularySet(ctx context.Context, userID string, id int64, languages entity.VocabularyLanguages) error
+  {method} + CreateUserVocabulary(ctx context.Context, userID string, input entity.UserVocabularyInput, languages entity.VocabularyLanguages) (entity.UserVocabulary, error)
+  {method} + ListUserVocabularies(ctx context.Context, userID string, filter entity.UserVocabularyFilter, languages entity.VocabularyLanguages) ([]entity.UserVocabulary, error)
+  {method} + ListUnlearnedVocabularies(ctx context.Context, userID string, filter entity.UnlearnedVocabularyFilter, languages entity.VocabularyLanguages) ([]entity.UserVocabulary, error)
+  {method} + UpdateUserVocabulary(ctx context.Context, userID string, id int64, input entity.UserVocabularyUpdate, languages entity.VocabularyLanguages) (entity.UserVocabulary, error)
+  {method} + DeleteUserVocabulary(ctx context.Context, userID string, id int64, languages entity.VocabularyLanguages) error
+  }
+  interface "LanguageRepo" as T_internal_repo_LanguageRepo {
+  {method} + ListLanguages(ctx context.Context) ([]entity.Language, error)
+  {method} + CreateLanguage(ctx context.Context, language *entity.Language) error
+  {method} + UpdateLanguage(ctx context.Context, language *entity.Language) error
+  {method} + GetLanguage(ctx context.Context, id int) (entity.Language, error)
+  {method} + GetLanguageByCode(ctx context.Context, code string) (entity.Language, error)
+  }
+  interface "LearningContentRepo" as T_internal_repo_LearningContentRepo {
+  {method} + GetQuizzes(ctx context.Context, videoID int64) ([]entity.LearningQuiz, error)
+  {method} + SaveQuizzesIfAbsent(ctx context.Context, videoID int64, quizzes []entity.GeneratedQuiz) error
+  {method} + GetLocalizedLearningContent(ctx context.Context, videoID int64, languageID int) (entity.VideoSummary, []entity.DictionaryEntry, error)
+  {method} + SaveLocalizedLearningContentIfAbsent(ctx context.Context, summary entity.VideoSummary, dictionaryIDs []int64) error
+  }
+  interface "UserRepo" as T_internal_repo_UserRepo {
+  {method} + Store(ctx context.Context, user *entity.User) error
+  {method} + GetByID(ctx context.Context, id string) (entity.User, error)
+  {method} + GetByEmail(ctx context.Context, email string) (entity.User, error)
+  {method} + GetByFirebaseUID(ctx context.Context, firebaseUID string) (entity.User, error)
+  {method} + UpdateFirebaseProfile(ctx context.Context, id, username, avatarURL string) error
+  {method} + UpdateLanguages(ctx context.Context, id string, nativeLanguageID, targetLanguageID int) error
+  {method} + ListWatchHistory(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + GetWatchHistory(ctx context.Context, userID string, videoID int64) (entity.UserVideo, bool, error)
+  {method} + GetVideoState(ctx context.Context, userID string, videoID int64) (entity.VideoState, error)
+  {method} + ListWatchLater(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + UpsertWatchHistory(ctx context.Context, userID string, videoID int64, lastPositionSeconds int) error
+  {method} + RemoveWatchHistory(ctx context.Context, userID string, videoID int64) error
+  {method} + SaveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + RemoveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + CompleteDictation(ctx context.Context, userID string, videoID, captionID int64) (entity.DictationProgress, error)
+  {method} + ListCompletedDictations(ctx context.Context, userID string, videoID int64) (entity.DictationProgressList, error)
+  }
+  interface "VideoRepo" as T_internal_repo_VideoRepo {
+  {method} + ListVideos(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} + GetVideo(ctx context.Context, id int64) (entity.Video, error)
+  {method} + UpsertUserVideo(ctx context.Context, userID string, preview entity.YouTubeVideoPreview, languageID int) (entity.Video, bool, error)
+  {method} + ListUserVideos(ctx context.Context, userID string, limit, offset int) (entity.VideoList, error)
+  {method} + RemoveUserVideo(ctx context.Context, userID string, videoID int64) error
+  {method} + CreateVideo(ctx context.Context, input entity.VideoInput) (entity.Video, error)
+  {method} + UpdateVideo(ctx context.Context, id int64, input entity.VideoInput) (entity.Video, error)
+  {method} + SetVideoStatus(ctx context.Context, id int64, expectedStatus, nextStatus string) (entity.Video, error)
+  {method} + DeleteVideo(ctx context.Context, id int64) error
+  {method} + UpdateVideoLanguage(ctx context.Context, id int64, languageID int) error
+  }
+}
+package "internal/repo/persistent/dictionary" as P_internal_repo_persistent_dictionary #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_dictionary_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + FindDictionaryEntry(ctx context.Context, word string, sourceLanguageID, targetLanguageID int) (entity.DictionaryEntry, error)
+  {method} + UpsertDictionaryEntry(ctx context.Context, input entity.DictionaryInput) (entity.DictionaryEntry, bool, error)
+  {method} + GetVocabularyOverview(ctx context.Context, userID string, languages entity.VocabularyLanguages) (entity.VocabularyOverview, error)
+  {method} + CreateVocabularySet(ctx context.Context, userID, title, colorHex string, languages entity.VocabularyLanguages) (entity.VocabularySet, error)
+  {method} + ListVocabularySets(ctx context.Context, userID string, languages entity.VocabularyLanguages) ([]entity.VocabularySet, error)
+  {method} + UpdateVocabularySet(ctx context.Context, userID string, id int64, title, colorHex string, languages entity.VocabularyLanguages) (entity.VocabularySet, error)
+  {method} + DeleteVocabularySet(ctx context.Context, userID string, id int64, languages entity.VocabularyLanguages) error
+  {method} + CreateUserVocabulary(ctx context.Context, userID string, input entity.UserVocabularyInput, languages entity.VocabularyLanguages) (entity.UserVocabulary, error)
+  {method} + ListUserVocabularies(ctx context.Context, userID string, filter entity.UserVocabularyFilter, languages entity.VocabularyLanguages) ([]entity.UserVocabulary, error)
+  {method} + ListUnlearnedVocabularies(ctx context.Context, userID string, filter entity.UnlearnedVocabularyFilter, languages entity.VocabularyLanguages) ([]entity.UserVocabulary, error)
+  {method} + UpdateUserVocabulary(ctx context.Context, userID string, id int64, input entity.UserVocabularyUpdate, languages entity.VocabularyLanguages) (entity.UserVocabulary, error)
+  {method} + DeleteUserVocabulary(ctx context.Context, userID string, id int64, languages entity.VocabularyLanguages) error
+  {method} - getUserVocabulary(ctx context.Context, userID string, id int64) (entity.UserVocabulary, error)
+  }
+  interface "scanner" as T_internal_repo_persistent_dictionary_scanner {
+  {method} + Scan(...any) error
+  }
+}
+package "internal/repo/persistent/learningcontent" as P_internal_repo_persistent_learningcontent #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_learningcontent_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + GetQuizzes(ctx context.Context, videoID int64) ([]entity.LearningQuiz, error)
+  {method} + SaveQuizzesIfAbsent(ctx context.Context, videoID int64, quizzes []entity.GeneratedQuiz) error
+  {method} + GetLocalizedLearningContent(ctx context.Context, videoID int64, languageID int) (entity.VideoSummary, []entity.DictionaryEntry, error)
+  {method} + SaveLocalizedLearningContentIfAbsent(ctx context.Context, summary entity.VideoSummary, dictionaryIDs []int64) error
+  }
+}
+package "internal/usecase" as P_internal_usecase #FFF3D9 {
+  interface "LearningContent" as T_internal_usecase_LearningContent {
+  {method} + GetForUser(ctx context.Context, userID string, videoID int64) (entity.VideoLearningContent, error)
+  }
+  interface "Vocabulary" as T_internal_usecase_Vocabulary {
+  {method} + TranslateWord(ctx context.Context, userID, word string) (entity.VocabularyLookupResult, error)
+  {method} + GetOverview(ctx context.Context, userID string) (entity.VocabularyOverview, error)
+  {method} + CreateSet(ctx context.Context, userID, title, colorHex string) (entity.VocabularySet, error)
+  {method} + ListSets(ctx context.Context, userID string) ([]entity.VocabularySet, error)
+  {method} + UpdateSet(ctx context.Context, userID string, id int64, title, colorHex string) (entity.VocabularySet, error)
+  {method} + DeleteSet(ctx context.Context, userID string, id int64) error
+  {method} + CreateUserVocabulary(ctx context.Context, userID string, input entity.UserVocabularyInput) (entity.UserVocabulary, error)
+  {method} + ListUserVocabularies(ctx context.Context, userID string, filter entity.UserVocabularyFilter) ([]entity.UserVocabulary, error)
+  {method} + ListUnlearnedVocabularies(ctx context.Context, userID string, filter entity.UnlearnedVocabularyFilter) ([]entity.UserVocabulary, error)
+  {method} + UpdateUserVocabulary(ctx context.Context, userID string, id int64, input entity.UserVocabularyUpdate) (entity.UserVocabulary, error)
+  {method} + DeleteUserVocabulary(ctx context.Context, userID string, id int64) error
+  }
+}
+package "internal/usecase/learningcontent" as P_internal_usecase_learningcontent #FFF3D9 {
+  class "UseCase" as T_internal_usecase_learningcontent_UseCase <<usecase>> {
+  {field} - content : repo.LearningContentRepo
+  {field} - dictionary : repo.DictionaryRepo
+  {field} - captions : repo.CaptionRepo
+  {field} - videos : repo.VideoRepo
+  {field} - users : repo.UserRepo
+  {field} - languages : repo.LanguageRepo
+  {field} - generator : gateway.LearningContentGenerator
+  --
+  {method} + GetForUser(ctx context.Context, userID string, videoID int64) (entity.VideoLearningContent, error)
+  }
+}
+package "internal/usecase/vocabulary" as P_internal_usecase_vocabulary #FFF3D9 {
+  class "UseCase" as T_internal_usecase_vocabulary_UseCase <<usecase>> {
+  {field} - dictionary : repo.DictionaryRepo
+  {field} - users : repo.UserRepo
+  {field} - languages : repo.LanguageRepo
+  {field} - translator : gateway.VocabularyTranslator
+  --
+  {method} + TranslateWord(ctx context.Context, userID, word string) (entity.VocabularyLookupResult, error)
+  {method} + GetOverview(ctx context.Context, userID string) (entity.VocabularyOverview, error)
+  {method} + CreateSet(ctx context.Context, userID, title, colorHex string) (entity.VocabularySet, error)
+  {method} + ListSets(ctx context.Context, userID string) ([]entity.VocabularySet, error)
+  {method} + UpdateSet(ctx context.Context, userID string, id int64, title, colorHex string) (entity.VocabularySet, error)
+  {method} + DeleteSet(ctx context.Context, userID string, id int64) error
+  {method} + CreateUserVocabulary(ctx context.Context, userID string, input entity.UserVocabularyInput) (entity.UserVocabulary, error)
+  {method} + ListUserVocabularies(ctx context.Context, userID string, filter entity.UserVocabularyFilter) ([]entity.UserVocabulary, error)
+  {method} + ListUnlearnedVocabularies(ctx context.Context, userID string, filter entity.UnlearnedVocabularyFilter) ([]entity.UserVocabulary, error)
+  {method} + UpdateUserVocabulary(ctx context.Context, userID string, id int64, input entity.UserVocabularyUpdate) (entity.UserVocabulary, error)
+  {method} + DeleteUserVocabulary(ctx context.Context, userID string, id int64) error
+  {method} - currentLanguages(ctx context.Context, userID string) (entity.VocabularyLanguages, error)
+  }
+}
+package "pkg/postgres" as P_pkg_postgres #EEEEEE {
+  class "Postgres" as T_pkg_postgres_Postgres {
+  {field} - maxPoolSize : int
+  {field} - connAttempts : int
+  {field} - connTimeout : time.Duration
+  {field} + Builder : squirrel.StatementBuilderType
+  {field} + Pool : *pgxpool.Pool
+  --
+  {method} + Close()
+  }
+}
+T_internal_entity_Caption "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_Caption --> "0..*" T_internal_entity_CaptionTranslation : Translations
+T_internal_entity_CaptionInput --> "0..*" T_internal_entity_CaptionTranslationInput : Translations
+T_internal_entity_CaptionList --> "0..*" T_internal_entity_Caption : Items
+T_internal_entity_CaptionTranslation "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_CaptionTranslationRequest --> "0..*" T_internal_entity_CaptionText : Items
+T_internal_entity_DictationProgress "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Caption : CaptionID
+T_internal_entity_DictationProgress "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_DictationProgressList --> "0..*" T_internal_entity_DictationProgress : Items
+T_internal_entity_DictionaryEntry "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : SourceLanguageID
+T_internal_entity_DictionaryEntry "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : TargetLanguageID
+T_internal_entity_GeneratedLocalizedContent --> "0..*" T_internal_entity_GeneratedVocabulary : Vocabulary
+T_internal_entity_LearningQuiz "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : video_quizzes.video_id
+T_internal_entity_LearningQuiz --> "0..*" T_internal_entity_LearningQuizOption : Options
+T_internal_entity_LocalizedContentGenerationRequest --> "0..*" T_internal_entity_LearningCaption : Captions
+T_internal_entity_QuizGenerationRequest --> "0..*" T_internal_entity_LearningCaption : Captions
+T_internal_entity_User "0..*" -[#788B83,dashed]-> "0..*" T_internal_entity_Video : user_videos / watch_history / watch_later
+T_internal_entity_User "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : NativeLanguageID
+T_internal_entity_User "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : TargetLanguageID
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_DictationProgress : dictation_progress.user_id
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_UserVocabulary : user_vocabularies.user_id
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_VocabularySet : vocab_sets.user_id
+T_internal_entity_UserVideoList --> "0..*" T_internal_entity_UserVideo : Items
+T_internal_entity_UserVocabulary "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Caption : CaptionID
+T_internal_entity_UserVocabulary "0..*" -[#788B83,dashed]-> "1" T_internal_entity_VocabularySet : VocabSetID
+T_internal_entity_UserVocabulary --> "1" T_internal_entity_DictionaryEntry : Entry
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "0..*" T_internal_entity_DictionaryEntry : video_dictionary_entries
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : videos.language_id
+T_internal_entity_Video --> "0..*" T_internal_entity_VideoTopic : Topics
+T_internal_entity_Video --> "1" T_internal_entity_VideoCaptionAvailability : CaptionAvailability
+T_internal_entity_Video --> "1" T_internal_entity_VideoChannel : Channel
+T_internal_entity_Video --> "1" T_internal_entity_VideoLanguage : Language
+T_internal_entity_Video --> "1" T_internal_entity_VideoLevel : Level
+T_internal_entity_VideoCaptionAvailability --> "0..*" T_internal_entity_VideoCaptionTranslationAvailability : Translations
+T_internal_entity_VideoLearningContent "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_VideoLearningContent "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_VideoLearningContent --> "0..*" T_internal_entity_DictionaryEntry : Vocabulary
+T_internal_entity_VideoLearningContent --> "0..*" T_internal_entity_LearningQuiz : Quizzes
+T_internal_entity_VideoList --> "0..*" T_internal_entity_Video : Items
+T_internal_entity_VideoSummary "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_VideoSummary "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_VocabularyLookupResult --> "1" T_internal_entity_DictionaryEntry : Entry
+T_internal_entity_VocabularyOverview --> "0..*" T_internal_entity_VocabularyCategorySummary : Categories
+T_internal_entity_VocabularySet "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : SourceLanguageID
+T_internal_entity_VocabularySet "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : TargetLanguageID
+T_internal_gateway_LearningContentGenerator ..> T_internal_entity_GeneratedLocalizedContent : parameter / result
+T_internal_gateway_LearningContentGenerator ..> T_internal_entity_GeneratedQuiz : parameter / result
+T_internal_gateway_LearningContentGenerator ..> T_internal_entity_LocalizedContentGenerationRequest : parameter / result
+T_internal_gateway_LearningContentGenerator ..> T_internal_entity_QuizGenerationRequest : parameter / result
+T_internal_gateway_VocabularyTranslator ..> T_internal_entity_VocabularyTranslation : parameter / result
+T_internal_gateway_VocabularyTranslator ..> T_internal_entity_VocabularyTranslationRequest : parameter / result
+T_internal_gateway_deepseek_Client --> "1" T_internal_gateway_deepseek_Config : config
+T_internal_gateway_deepseek_Client ..> T_internal_entity_CaptionTranslationRequest : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_GeneratedLocalizedContent : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_GeneratedQuiz : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_LocalizedContentGenerationRequest : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_QuizGenerationRequest : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_TranslatedCaption : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_VocabularyTranslation : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_VocabularyTranslationRequest : parameter / result
+T_internal_gateway_deepseek_Client ..|> T_internal_gateway_LearningContentGenerator
+T_internal_gateway_deepseek_Client ..|> T_internal_gateway_VocabularyTranslator
+T_internal_repo_CaptionRepo ..> T_internal_entity_Caption : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_CaptionFilter : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_CaptionInput : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_CaptionList : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_CaptionTranslationUpsert : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_DictionaryEntry : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_DictionaryInput : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_UnlearnedVocabularyFilter : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_UserVocabulary : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_UserVocabularyFilter : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_UserVocabularyInput : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_UserVocabularyUpdate : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_VocabularyLanguages : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_VocabularyOverview : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_VocabularySet : parameter / result
+T_internal_repo_LanguageRepo ..> T_internal_entity_Language : parameter / result
+T_internal_repo_LearningContentRepo ..> T_internal_entity_DictionaryEntry : parameter / result
+T_internal_repo_LearningContentRepo ..> T_internal_entity_GeneratedQuiz : parameter / result
+T_internal_repo_LearningContentRepo ..> T_internal_entity_LearningQuiz : parameter / result
+T_internal_repo_LearningContentRepo ..> T_internal_entity_VideoSummary : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_DictationProgress : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_DictationProgressList : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_User : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_UserVideo : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_UserVideoList : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_VideoState : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_Video : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_VideoFilter : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_VideoInput : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_VideoList : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_YouTubeVideoPreview : parameter / result
+T_internal_repo_persistent_dictionary_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_DictionaryEntry : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_DictionaryInput : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_UnlearnedVocabularyFilter : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_UserVocabulary : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_UserVocabularyFilter : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_UserVocabularyInput : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_UserVocabularyUpdate : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_VocabularyLanguages : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_VocabularyOverview : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_VocabularySet : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..|> T_internal_repo_DictionaryRepo
+T_internal_repo_persistent_learningcontent_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_learningcontent_Repo ..> T_internal_entity_DictionaryEntry : parameter / result
+T_internal_repo_persistent_learningcontent_Repo ..> T_internal_entity_GeneratedQuiz : parameter / result
+T_internal_repo_persistent_learningcontent_Repo ..> T_internal_entity_LearningQuiz : parameter / result
+T_internal_repo_persistent_learningcontent_Repo ..> T_internal_entity_VideoSummary : parameter / result
+T_internal_repo_persistent_learningcontent_Repo ..|> T_internal_repo_LearningContentRepo
+T_internal_usecase_LearningContent ..> T_internal_entity_VideoLearningContent : parameter / result
+T_internal_usecase_Vocabulary ..> T_internal_entity_UnlearnedVocabularyFilter : parameter / result
+T_internal_usecase_Vocabulary ..> T_internal_entity_UserVocabulary : parameter / result
+T_internal_usecase_Vocabulary ..> T_internal_entity_UserVocabularyFilter : parameter / result
+T_internal_usecase_Vocabulary ..> T_internal_entity_UserVocabularyInput : parameter / result
+T_internal_usecase_Vocabulary ..> T_internal_entity_UserVocabularyUpdate : parameter / result
+T_internal_usecase_Vocabulary ..> T_internal_entity_VocabularyLookupResult : parameter / result
+T_internal_usecase_Vocabulary ..> T_internal_entity_VocabularyOverview : parameter / result
+T_internal_usecase_Vocabulary ..> T_internal_entity_VocabularySet : parameter / result
+T_internal_usecase_learningcontent_UseCase --> T_internal_gateway_LearningContentGenerator : generator
+T_internal_usecase_learningcontent_UseCase --> T_internal_repo_CaptionRepo : captions
+T_internal_usecase_learningcontent_UseCase --> T_internal_repo_DictionaryRepo : dictionary
+T_internal_usecase_learningcontent_UseCase --> T_internal_repo_LanguageRepo : languages
+T_internal_usecase_learningcontent_UseCase --> T_internal_repo_LearningContentRepo : content
+T_internal_usecase_learningcontent_UseCase --> T_internal_repo_UserRepo : users
+T_internal_usecase_learningcontent_UseCase --> T_internal_repo_VideoRepo : videos
+T_internal_usecase_learningcontent_UseCase ..> T_internal_entity_VideoLearningContent : parameter / result
+T_internal_usecase_learningcontent_UseCase ..|> T_internal_usecase_LearningContent
+T_internal_usecase_vocabulary_UseCase --> T_internal_gateway_VocabularyTranslator : translator
+T_internal_usecase_vocabulary_UseCase --> T_internal_repo_DictionaryRepo : dictionary
+T_internal_usecase_vocabulary_UseCase --> T_internal_repo_LanguageRepo : languages
+T_internal_usecase_vocabulary_UseCase --> T_internal_repo_UserRepo : users
+T_internal_usecase_vocabulary_UseCase ..> T_internal_entity_UnlearnedVocabularyFilter : parameter / result
+T_internal_usecase_vocabulary_UseCase ..> T_internal_entity_UserVocabulary : parameter / result
+T_internal_usecase_vocabulary_UseCase ..> T_internal_entity_UserVocabularyFilter : parameter / result
+T_internal_usecase_vocabulary_UseCase ..> T_internal_entity_UserVocabularyInput : parameter / result
+T_internal_usecase_vocabulary_UseCase ..> T_internal_entity_UserVocabularyUpdate : parameter / result
+T_internal_usecase_vocabulary_UseCase ..> T_internal_entity_VocabularyLanguages : parameter / result
+T_internal_usecase_vocabulary_UseCase ..> T_internal_entity_VocabularyLookupResult : parameter / result
+T_internal_usecase_vocabulary_UseCase ..> T_internal_entity_VocabularyOverview : parameter / result
+T_internal_usecase_vocabulary_UseCase ..> T_internal_entity_VocabularySet : parameter / result
+T_internal_usecase_vocabulary_UseCase ..|> T_internal_usecase_Vocabulary
+legend left
+  + exported (Go) / - unexported (Go)
+  --> field / injected dependency / embedding
+  ..|> implicit interface implementation
+  ..> parameter, result or named type
+  Dashed green arrow: ID / SQL association
+  Go embedding does not mean class inheritance.
+endlegend
+@enduml

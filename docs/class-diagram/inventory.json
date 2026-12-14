@@ -1,0 +1,1868 @@
+{
+  "sourceDate": "2026-12-14",
+  "types": 299,
+  "interfaceRealizations": 63,
+  "diagrams": [
+    {
+      "file": "00-architecture-overview.puml",
+      "types": 82,
+      "edges": 121
+    },
+    {
+      "file": "01-domain-entities.puml",
+      "types": 95,
+      "edges": 87
+    },
+    {
+      "file": "02-user-catalog-admin.puml",
+      "types": 58,
+      "edges": 114
+    },
+    {
+      "file": "03-video-caption.puml",
+      "types": 70,
+      "edges": 126
+    },
+    {
+      "file": "04-vocabulary-learning.puml",
+      "types": 70,
+      "edges": 143
+    },
+    {
+      "file": "05-shadowing-quota.puml",
+      "types": 24,
+      "edges": 42
+    },
+    {
+      "file": "06-iap-subscription.puml",
+      "types": 24,
+      "edges": 39
+    },
+    {
+      "file": "07-rest-api-dto.puml",
+      "types": 80,
+      "edges": 58
+    },
+    {
+      "file": "08-external-gateways.puml",
+      "types": 47,
+      "edges": 52
+    },
+    {
+      "file": "09-persistence.puml",
+      "types": 104,
+      "edges": 197
+    },
+    {
+      "file": "10-config-runtime.puml",
+      "types": 41,
+      "edges": 32
+    },
+    {
+      "file": "11-tracing-decorators.puml",
+      "types": 32,
+      "edges": 32
+    },
+    {
+      "file": "class-diagram-full.puml",
+      "types": 299,
+      "edges": 581
+    }
+  ],
+  "sourceTypes": [
+    {
+      "id": "config.Config",
+      "file": "config/config.go",
+      "line": 20,
+      "kind": "struct"
+    },
+    {
+      "id": "config.app",
+      "file": "config/config.go",
+      "line": 39,
+      "kind": "struct"
+    },
+    {
+      "id": "config.azureSpeech",
+      "file": "config/config.go",
+      "line": 113,
+      "kind": "struct"
+    },
+    {
+      "id": "config.deepseek",
+      "file": "config/config.go",
+      "line": 97,
+      "kind": "struct"
+    },
+    {
+      "id": "config.firebase",
+      "file": "config/config.go",
+      "line": 62,
+      "kind": "struct"
+    },
+    {
+      "id": "config.groq",
+      "file": "config/config.go",
+      "line": 106,
+      "kind": "struct"
+    },
+    {
+      "id": "config.http",
+      "file": "config/config.go",
+      "line": 45,
+      "kind": "struct"
+    },
+    {
+      "id": "config.iap",
+      "file": "config/config.go",
+      "line": 124,
+      "kind": "struct"
+    },
+    {
+      "id": "config.log",
+      "file": "config/config.go",
+      "line": 51,
+      "kind": "struct"
+    },
+    {
+      "id": "config.metrics",
+      "file": "config/config.go",
+      "line": 68,
+      "kind": "struct"
+    },
+    {
+      "id": "config.pg",
+      "file": "config/config.go",
+      "line": 56,
+      "kind": "struct"
+    },
+    {
+      "id": "config.quota",
+      "file": "config/config.go",
+      "line": 119,
+      "kind": "struct"
+    },
+    {
+      "id": "config.swagger",
+      "file": "config/config.go",
+      "line": 73,
+      "kind": "struct"
+    },
+    {
+      "id": "config.tracing",
+      "file": "config/config.go",
+      "line": 78,
+      "kind": "struct"
+    },
+    {
+      "id": "config.youtube",
+      "file": "config/config.go",
+      "line": 93,
+      "kind": "struct"
+    },
+    {
+      "id": "config.ytdlp",
+      "file": "config/config.go",
+      "line": 85,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/app.servers",
+      "file": "internal/app/app.go",
+      "line": 73,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/app.useCases",
+      "file": "internal/app/app.go",
+      "line": 57,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/middleware.TokenVerifier",
+      "file": "internal/controller/restapi/middleware/auth.go",
+      "line": 19,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/controller/restapi/middleware.UserAuthenticator",
+      "file": "internal/controller/restapi/middleware/auth.go",
+      "line": 24,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/controller/restapi/middleware.contextKey",
+      "file": "internal/controller/restapi/middleware/auth.go",
+      "line": 28,
+      "kind": "type"
+    },
+    {
+      "id": "internal/controller/restapi/middleware.errorResponse",
+      "file": "internal/controller/restapi/middleware/auth.go",
+      "line": 14,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1.V1",
+      "file": "internal/controller/restapi/v1/controller.go",
+      "line": 10,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1.quotaErrorDoc",
+      "file": "internal/controller/restapi/v1/error.go",
+      "line": 13,
+      "kind": "alias"
+    },
+    {
+      "id": "internal/controller/restapi/v1.userErrorDoc",
+      "file": "internal/controller/restapi/v1/user.go",
+      "line": 14,
+      "kind": "alias"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin.controller",
+      "file": "internal/controller/restapi/v1/admin/controller.go",
+      "line": 11,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin.errorDoc",
+      "file": "internal/controller/restapi/v1/admin/error.go",
+      "line": 9,
+      "kind": "alias"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.CaptionTranslation",
+      "file": "internal/controller/restapi/v1/admin/request/caption.go",
+      "line": 3,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.CreateLanguage",
+      "file": "internal/controller/restapi/v1/admin/request/language.go",
+      "line": 3,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.ImportYouTubeCaptions",
+      "file": "internal/controller/restapi/v1/admin/request/caption.go",
+      "line": 17,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.LevelTranslation",
+      "file": "internal/controller/restapi/v1/admin/request/level.go",
+      "line": 3,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.Login",
+      "file": "internal/controller/restapi/v1/admin/request/login.go",
+      "line": 4,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.SaveCaption",
+      "file": "internal/controller/restapi/v1/admin/request/caption.go",
+      "line": 8,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.SaveChannel",
+      "file": "internal/controller/restapi/v1/admin/request/channel.go",
+      "line": 3,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.SaveLevel",
+      "file": "internal/controller/restapi/v1/admin/request/level.go",
+      "line": 8,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.SaveTopic",
+      "file": "internal/controller/restapi/v1/admin/request/topic.go",
+      "line": 8,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.SaveVideo",
+      "file": "internal/controller/restapi/v1/admin/request/video.go",
+      "line": 3,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.TopicStatus",
+      "file": "internal/controller/restapi/v1/admin/request/topic.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.TopicTranslation",
+      "file": "internal/controller/restapi/v1/admin/request/topic.go",
+      "line": 3,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.TranslateCaptions",
+      "file": "internal/controller/restapi/v1/admin/request/caption.go",
+      "line": 22,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.UpdateLanguage",
+      "file": "internal/controller/restapi/v1/admin/request/language.go",
+      "line": 10,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.UserRole",
+      "file": "internal/controller/restapi/v1/admin/request/user.go",
+      "line": 7,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.UserStatus",
+      "file": "internal/controller/restapi/v1/admin/request/user.go",
+      "line": 3,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.VideoStatus",
+      "file": "internal/controller/restapi/v1/admin/request/video.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/request.YouTubePreview",
+      "file": "internal/controller/restapi/v1/admin/request/youtube.go",
+      "line": 3,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/admin/response.Login",
+      "file": "internal/controller/restapi/v1/admin/response/auth.go",
+      "line": 6,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/request.CreateUserVocabulary",
+      "file": "internal/controller/restapi/v1/request/vocabulary.go",
+      "line": 12,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/request.GoogleIAPWebhook",
+      "file": "internal/controller/restapi/v1/request/iap.go",
+      "line": 4,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/request.GooglePubSubMessage",
+      "file": "internal/controller/restapi/v1/request/iap.go",
+      "line": 10,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/request.ImportYouTubeVideo",
+      "file": "internal/controller/restapi/v1/request/youtube.go",
+      "line": 7,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/request.Login",
+      "file": "internal/controller/restapi/v1/request/user.go",
+      "line": 11,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/request.Register",
+      "file": "internal/controller/restapi/v1/request/user.go",
+      "line": 4,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/request.SaveVocabularySet",
+      "file": "internal/controller/restapi/v1/request/vocabulary.go",
+      "line": 7,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/request.TranslateVocabulary",
+      "file": "internal/controller/restapi/v1/request/vocabulary.go",
+      "line": 3,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/request.UpdateUserLanguages",
+      "file": "internal/controller/restapi/v1/request/user.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/request.UpdateUserVocabulary",
+      "file": "internal/controller/restapi/v1/request/vocabulary.go",
+      "line": 18,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/request.UpdateWatchHistory",
+      "file": "internal/controller/restapi/v1/request/user.go",
+      "line": 21,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/request.YouTubePreview",
+      "file": "internal/controller/restapi/v1/request/youtube.go",
+      "line": 3,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.ChannelVideos",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 33,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.Error",
+      "file": "internal/controller/restapi/v1/response/error.go",
+      "line": 4,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.FeedChannel",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 9,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.FeedSection",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 24,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.FeedVideo",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.HistoryVideo",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 61,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.HomeFeed",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 29,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.Onboarding",
+      "file": "internal/controller/restapi/v1/response/onboarding.go",
+      "line": 27,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.OnboardingLanguage",
+      "file": "internal/controller/restapi/v1/response/onboarding.go",
+      "line": 4,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.OnboardingTopic",
+      "file": "internal/controller/restapi/v1/response/onboarding.go",
+      "line": 12,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.OriginalVideoCaptions",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 102,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.QuotaError",
+      "file": "internal/controller/restapi/v1/response/quota.go",
+      "line": 9,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.SavedVideo",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 72,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.SearchVideo",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 48,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.SearchVideoLanguage",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 41,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.SearchVideos",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 53,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.Token",
+      "file": "internal/controller/restapi/v1/response/token.go",
+      "line": 4,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.UserLevel",
+      "file": "internal/controller/restapi/v1/response/onboarding.go",
+      "line": 20,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.UserProfile",
+      "file": "internal/controller/restapi/v1/response/onboarding.go",
+      "line": 34,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.VideoCaptionItem",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 93,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.WatchHistory",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 77,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.WatchLater",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 85,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/controller/restapi/v1/response.WatchStatus",
+      "file": "internal/controller/restapi/v1/response/feed.go",
+      "line": 67,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.AdminSubscription",
+      "file": "internal/entity/user.go",
+      "line": 53,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.AdminUser",
+      "file": "internal/entity/user.go",
+      "line": 41,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.AdminUserIAP",
+      "file": "internal/entity/user.go",
+      "line": 46,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.AudioTranscription",
+      "file": "internal/entity/caption.go",
+      "line": 71,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.AudioTranscriptionSegment",
+      "file": "internal/entity/caption.go",
+      "line": 65,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.AuthIdentity",
+      "file": "internal/entity/auth.go",
+      "line": 4,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.Caption",
+      "file": "internal/entity/caption.go",
+      "line": 12,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.CaptionFilter",
+      "file": "internal/entity/caption.go",
+      "line": 24,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.CaptionInput",
+      "file": "internal/entity/caption.go",
+      "line": 39,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.CaptionList",
+      "file": "internal/entity/caption.go",
+      "line": 29,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.CaptionText",
+      "file": "internal/entity/caption.go",
+      "line": 81,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.CaptionTranslation",
+      "file": "internal/entity/caption.go",
+      "line": 5,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.CaptionTranslationInput",
+      "file": "internal/entity/caption.go",
+      "line": 34,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.CaptionTranslationRequest",
+      "file": "internal/entity/caption.go",
+      "line": 87,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.CaptionTranslationResult",
+      "file": "internal/entity/caption.go",
+      "line": 104,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.CaptionTranslationUpsert",
+      "file": "internal/entity/caption.go",
+      "line": 99,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.Channel",
+      "file": "internal/entity/channel.go",
+      "line": 5,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.Dashboard",
+      "file": "internal/entity/dashboard.go",
+      "line": 6,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.DashboardDay",
+      "file": "internal/entity/dashboard.go",
+      "line": 42,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.DashboardPeriod",
+      "file": "internal/entity/dashboard.go",
+      "line": 30,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.DashboardTotals",
+      "file": "internal/entity/dashboard.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.DashboardVideo",
+      "file": "internal/entity/dashboard.go",
+      "line": 48,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.DashboardVideoStatus",
+      "file": "internal/entity/dashboard.go",
+      "line": 36,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.DictationProgress",
+      "file": "internal/entity/dictation.go",
+      "line": 5,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.DictationProgressList",
+      "file": "internal/entity/dictation.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.DictionaryEntry",
+      "file": "internal/entity/vocabulary.go",
+      "line": 5,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.DictionaryInput",
+      "file": "internal/entity/vocabulary.go",
+      "line": 21,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.FeatureKey",
+      "file": "internal/entity/quota.go",
+      "line": 8,
+      "kind": "type"
+    },
+    {
+      "id": "internal/entity.GeneratedLocalizedContent",
+      "file": "internal/entity/learning_content.go",
+      "line": 55,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.GeneratedQuiz",
+      "file": "internal/entity/learning_content.go",
+      "line": 24,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.GeneratedVocabulary",
+      "file": "internal/entity/learning_content.go",
+      "line": 36,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.IAPPlatform",
+      "file": "internal/entity/iap.go",
+      "line": 8,
+      "kind": "type"
+    },
+    {
+      "id": "internal/entity.IAPReceipt",
+      "file": "internal/entity/iap.go",
+      "line": 46,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.IAPStatus",
+      "file": "internal/entity/iap.go",
+      "line": 80,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.Language",
+      "file": "internal/entity/language.go",
+      "line": 6,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.LearningCaption",
+      "file": "internal/entity/learning_content.go",
+      "line": 5,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.LearningQuiz",
+      "file": "internal/entity/learning_content.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.LearningQuizOption",
+      "file": "internal/entity/learning_content.go",
+      "line": 10,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.Level",
+      "file": "internal/entity/level.go",
+      "line": 10,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.LevelTranslation",
+      "file": "internal/entity/level.go",
+      "line": 5,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.LocalizedContentGenerationRequest",
+      "file": "internal/entity/learning_content.go",
+      "line": 47,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.PronunciationAssessment",
+      "file": "internal/entity/shadowing.go",
+      "line": 17,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.PronunciationAssessmentInput",
+      "file": "internal/entity/shadowing.go",
+      "line": 10,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.QuizGenerationRequest",
+      "file": "internal/entity/learning_content.go",
+      "line": 31,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.QuotaExceededError",
+      "file": "internal/entity/quota.go",
+      "line": 28,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.QuotaStatus",
+      "file": "internal/entity/quota.go",
+      "line": 19,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.SRTTranslationFile",
+      "file": "internal/entity/caption.go",
+      "line": 48,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.ShadowingAttempt",
+      "file": "internal/entity/shadowing.go",
+      "line": 44,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.ShadowingAttemptList",
+      "file": "internal/entity/shadowing.go",
+      "line": 63,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.ShadowingPrompt",
+      "file": "internal/entity/shadowing.go",
+      "line": 29,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.ShadowingWordResult",
+      "file": "internal/entity/shadowing.go",
+      "line": 36,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.StoreVerificationResult",
+      "file": "internal/entity/iap.go",
+      "line": 59,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.SubscriptionStatus",
+      "file": "internal/entity/iap.go",
+      "line": 17,
+      "kind": "type"
+    },
+    {
+      "id": "internal/entity.Topic",
+      "file": "internal/entity/topic.go",
+      "line": 10,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.TopicTranslation",
+      "file": "internal/entity/topic.go",
+      "line": 5,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.TranslatedCaption",
+      "file": "internal/entity/caption.go",
+      "line": 93,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.UnlearnedVocabularyFilter",
+      "file": "internal/entity/vocabulary.go",
+      "line": 118,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.User",
+      "file": "internal/entity/user.go",
+      "line": 11,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.UserFilter",
+      "file": "internal/entity/user.go",
+      "line": 26,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.UserList",
+      "file": "internal/entity/user.go",
+      "line": 35,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.UserSubscription",
+      "file": "internal/entity/iap.go",
+      "line": 30,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.UserVideo",
+      "file": "internal/entity/video.go",
+      "line": 100,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.UserVideoList",
+      "file": "internal/entity/video.go",
+      "line": 112,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.UserVocabulary",
+      "file": "internal/entity/vocabulary.go",
+      "line": 90,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.UserVocabularyFilter",
+      "file": "internal/entity/vocabulary.go",
+      "line": 113,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.UserVocabularyInput",
+      "file": "internal/entity/vocabulary.go",
+      "line": 101,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.UserVocabularyUpdate",
+      "file": "internal/entity/vocabulary.go",
+      "line": 107,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.UserYouTubeVideoResult",
+      "file": "internal/entity/video.go",
+      "line": 132,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VerifyPurchaseInput",
+      "file": "internal/entity/iap.go",
+      "line": 73,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.Video",
+      "file": "internal/entity/video.go",
+      "line": 66,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoCaptionAvailability",
+      "file": "internal/entity/video.go",
+      "line": 60,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoCaptionItem",
+      "file": "internal/entity/caption.go",
+      "line": 112,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoCaptionTranslationAvailability",
+      "file": "internal/entity/video.go",
+      "line": 52,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoCaptions",
+      "file": "internal/entity/caption.go",
+      "line": 120,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoChannel",
+      "file": "internal/entity/video.go",
+      "line": 38,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoFilter",
+      "file": "internal/entity/video.go",
+      "line": 11,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoInput",
+      "file": "internal/entity/video.go",
+      "line": 83,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoLanguage",
+      "file": "internal/entity/video.go",
+      "line": 25,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoLearningContent",
+      "file": "internal/entity/learning_content.go",
+      "line": 68,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoLevel",
+      "file": "internal/entity/video.go",
+      "line": 32,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoList",
+      "file": "internal/entity/video.go",
+      "line": 95,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoState",
+      "file": "internal/entity/video.go",
+      "line": 117,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoSummary",
+      "file": "internal/entity/learning_content.go",
+      "line": 60,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VideoTopic",
+      "file": "internal/entity/video.go",
+      "line": 45,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VocabularyCategorySummary",
+      "file": "internal/entity/vocabulary.go",
+      "line": 74,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VocabularyLanguages",
+      "file": "internal/entity/vocabulary.go",
+      "line": 69,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VocabularyLookupResult",
+      "file": "internal/entity/vocabulary.go",
+      "line": 53,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VocabularyOverview",
+      "file": "internal/entity/vocabulary.go",
+      "line": 83,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VocabularySet",
+      "file": "internal/entity/vocabulary.go",
+      "line": 58,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VocabularyTranslation",
+      "file": "internal/entity/vocabulary.go",
+      "line": 43,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.VocabularyTranslationRequest",
+      "file": "internal/entity/vocabulary.go",
+      "line": 35,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.WebhookEvent",
+      "file": "internal/entity/iap.go",
+      "line": 86,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.YouTubeCaptionImportResult",
+      "file": "internal/entity/caption.go",
+      "line": 58,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.YouTubeProviderStatusError",
+      "file": "internal/entity/errors.go",
+      "line": 9,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/entity.YouTubeVideoPreview",
+      "file": "internal/entity/video.go",
+      "line": 123,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway.AudioTranscriber",
+      "file": "internal/gateway/contracts.go",
+      "line": 17,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/gateway.CaptionTranslator",
+      "file": "internal/gateway/contracts.go",
+      "line": 22,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/gateway.LearningContentGenerator",
+      "file": "internal/gateway/contracts.go",
+      "line": 30,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/gateway.PronunciationAssessor",
+      "file": "internal/gateway/contracts.go",
+      "line": 36,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/gateway.VocabularyTranslator",
+      "file": "internal/gateway/contracts.go",
+      "line": 26,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/gateway.YouTubeProvider",
+      "file": "internal/gateway/contracts.go",
+      "line": 11,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/gateway/azure.Client",
+      "file": "internal/gateway/azure/client.go",
+      "line": 26,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/azure.Config",
+      "file": "internal/gateway/azure/client.go",
+      "line": 21,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/azure.response",
+      "file": "internal/gateway/azure/client.go",
+      "line": 36,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/deepseek.Client",
+      "file": "internal/gateway/deepseek/client.go",
+      "line": 26,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/deepseek.Config",
+      "file": "internal/gateway/deepseek/client.go",
+      "line": 19,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/deepseek.chatMessage",
+      "file": "internal/gateway/deepseek/client.go",
+      "line": 44,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/deepseek.chatRequest",
+      "file": "internal/gateway/deepseek/client.go",
+      "line": 36,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/deepseek.chatResponse",
+      "file": "internal/gateway/deepseek/client.go",
+      "line": 53,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/deepseek.responseFormat",
+      "file": "internal/gateway/deepseek/client.go",
+      "line": 49,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/deepseek.translationResponse",
+      "file": "internal/gateway/deepseek/client.go",
+      "line": 62,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/googleplay.Client",
+      "file": "internal/gateway/googleplay/client.go",
+      "line": 21,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/googleplay.Config",
+      "file": "internal/gateway/googleplay/client.go",
+      "line": 17,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/groq.Client",
+      "file": "internal/gateway/groq/client.go",
+      "line": 26,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/groq.Config",
+      "file": "internal/gateway/groq/client.go",
+      "line": 20,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/groq.transcriptionResponse",
+      "file": "internal/gateway/groq/client.go",
+      "line": 36,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/youtubeapi.Provider",
+      "file": "internal/gateway/youtubeapi/youtubeapi.go",
+      "line": 24,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/ytdlp.Client",
+      "file": "internal/gateway/ytdlp/client.go",
+      "line": 18,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/ytdlp.Provider",
+      "file": "internal/gateway/ytdlp/ytdlp.go",
+      "line": 22,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/ytdlp.exportedCookie",
+      "file": "internal/gateway/ytdlp/ytdlp.go",
+      "line": 52,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/gateway/ytdlp.metadata",
+      "file": "internal/gateway/ytdlp/ytdlp.go",
+      "line": 42,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo.AdminUserRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 73,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo.CaptionRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 94,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo.ChannelRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 65,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo.DashboardRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 14,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo.DictionaryRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 106,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo.LanguageRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 39,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo.LearningContentRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 121,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo.LevelRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 48,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo.QuotaRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 134,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo.ShadowingRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 128,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo.TopicRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 56,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo.UserRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 19,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo.VideoRepo",
+      "file": "internal/repo/contracts.go",
+      "line": 80,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo/persistent/adminuser.Repo",
+      "file": "internal/repo/persistent/adminuser/adminuser.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/adminuser.tracedRepo",
+      "file": "internal/repo/persistent/adminuser/tracing.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/caption.Repo",
+      "file": "internal/repo/persistent/caption/caption.go",
+      "line": 22,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/caption.scanner",
+      "file": "internal/repo/persistent/caption/caption.go",
+      "line": 247,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo/persistent/caption.tracedRepo",
+      "file": "internal/repo/persistent/caption/tracing.go",
+      "line": 14,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/channel.Repo",
+      "file": "internal/repo/persistent/channel/channel.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/channel.tracedRepo",
+      "file": "internal/repo/persistent/channel/tracing.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/dashboard.Repo",
+      "file": "internal/repo/persistent/dashboard/dashboard.go",
+      "line": 14,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/dictionary.Repo",
+      "file": "internal/repo/persistent/dictionary/dictionary.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/dictionary.scanner",
+      "file": "internal/repo/persistent/dictionary/dictionary.go",
+      "line": 101,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo/persistent/iap.Repo",
+      "file": "internal/repo/persistent/iap/iap.go",
+      "line": 21,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/iap.db",
+      "file": "internal/repo/persistent/iap/iap.go",
+      "line": 16,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo/persistent/language.Repo",
+      "file": "internal/repo/persistent/language/language.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/language.tracedRepo",
+      "file": "internal/repo/persistent/language/tracing.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/learningcontent.Repo",
+      "file": "internal/repo/persistent/learningcontent/learningcontent.go",
+      "line": 14,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/level.Repo",
+      "file": "internal/repo/persistent/level/level.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/level.tracedRepo",
+      "file": "internal/repo/persistent/level/tracing.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/quota.Repo",
+      "file": "internal/repo/persistent/quota/quota.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/shadowing.Repo",
+      "file": "internal/repo/persistent/shadowing/shadowing.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/topic.Repo",
+      "file": "internal/repo/persistent/topic/topic.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/topic.tracedRepo",
+      "file": "internal/repo/persistent/topic/tracing.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/user.Repo",
+      "file": "internal/repo/persistent/user/user.go",
+      "line": 19,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/user.tracedRepo",
+      "file": "internal/repo/persistent/user/tracing.go",
+      "line": 17,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/video.Repo",
+      "file": "internal/repo/persistent/video/video.go",
+      "line": 47,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/repo/persistent/video.scanner",
+      "file": "internal/repo/persistent/video/video.go",
+      "line": 301,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/repo/persistent/video.tracedRepo",
+      "file": "internal/repo/persistent/video/tracing.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase.AdminUser",
+      "file": "internal/usecase/contracts.go",
+      "line": 69,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.Caption",
+      "file": "internal/usecase/contracts.go",
+      "line": 90,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.Channel",
+      "file": "internal/usecase/contracts.go",
+      "line": 61,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.Dashboard",
+      "file": "internal/usecase/contracts.go",
+      "line": 13,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.IAP",
+      "file": "internal/usecase/contracts.go",
+      "line": 130,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.Language",
+      "file": "internal/usecase/contracts.go",
+      "line": 37,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.LearningContent",
+      "file": "internal/usecase/contracts.go",
+      "line": 117,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.Level",
+      "file": "internal/usecase/contracts.go",
+      "line": 44,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.Quota",
+      "file": "internal/usecase/contracts.go",
+      "line": 126,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.Shadowing",
+      "file": "internal/usecase/contracts.go",
+      "line": 121,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.Topic",
+      "file": "internal/usecase/contracts.go",
+      "line": 52,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.User",
+      "file": "internal/usecase/contracts.go",
+      "line": 18,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.Video",
+      "file": "internal/usecase/contracts.go",
+      "line": 76,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase.Vocabulary",
+      "file": "internal/usecase/contracts.go",
+      "line": 103,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase/adminuser.UseCase",
+      "file": "internal/usecase/adminuser/adminuser.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/adminuser.tracedUseCase",
+      "file": "internal/usecase/adminuser/tracing.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/caption.UseCase",
+      "file": "internal/usecase/caption/caption.go",
+      "line": 18,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/caption.tracedUseCase",
+      "file": "internal/usecase/caption/tracing.go",
+      "line": 13,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/channel.UseCase",
+      "file": "internal/usecase/channel/channel.go",
+      "line": 13,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/channel.tracedUseCase",
+      "file": "internal/usecase/channel/tracing.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/dashboard.UseCase",
+      "file": "internal/usecase/dashboard/dashboard.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/gateway.GoogleGateway",
+      "file": "internal/usecase/gateway/iap.go",
+      "line": 9,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase/iap.Config",
+      "file": "internal/usecase/iap/iap.go",
+      "line": 18,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/iap.UseCase",
+      "file": "internal/usecase/iap/iap.go",
+      "line": 23,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/iap.developerNotification",
+      "file": "internal/usecase/iap/iap.go",
+      "line": 105,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/iap.pubSubEnvelope",
+      "file": "internal/usecase/iap/iap.go",
+      "line": 98,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/language.UseCase",
+      "file": "internal/usecase/language/language.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/language.tracedUseCase",
+      "file": "internal/usecase/language/tracing.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/learningcontent.UseCase",
+      "file": "internal/usecase/learningcontent/learningcontent.go",
+      "line": 17,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/level.UseCase",
+      "file": "internal/usecase/level/level.go",
+      "line": 13,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/level.tracedUseCase",
+      "file": "internal/usecase/level/tracing.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/quota.Config",
+      "file": "internal/usecase/quota/quota.go",
+      "line": 18,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/quota.UseCase",
+      "file": "internal/usecase/quota/quota.go",
+      "line": 23,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/quota.UserReader",
+      "file": "internal/usecase/quota/quota.go",
+      "line": 14,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase/repo.ReceiptRepo",
+      "file": "internal/usecase/repo/iap.go",
+      "line": 18,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase/repo.Repositories",
+      "file": "internal/usecase/repo/iap.go",
+      "line": 31,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/repo.SubscriptionRepo",
+      "file": "internal/usecase/repo/iap.go",
+      "line": 10,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase/repo.UnitOfWork",
+      "file": "internal/usecase/repo/iap.go",
+      "line": 38,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase/repo.UserRepo",
+      "file": "internal/usecase/repo/iap.go",
+      "line": 23,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase/repo.WebhookEventRepo",
+      "file": "internal/usecase/repo/iap.go",
+      "line": 27,
+      "kind": "interface"
+    },
+    {
+      "id": "internal/usecase/shadowing.UseCase",
+      "file": "internal/usecase/shadowing/shadowing.go",
+      "line": 19,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/topic.UseCase",
+      "file": "internal/usecase/topic/topic.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/topic.tracedUseCase",
+      "file": "internal/usecase/topic/tracing.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/user.UseCase",
+      "file": "internal/usecase/user/user.go",
+      "line": 17,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/user.tracedUseCase",
+      "file": "internal/usecase/user/tracing.go",
+      "line": 18,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/video.UseCase",
+      "file": "internal/usecase/video/video.go",
+      "line": 17,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/video.tracedUseCase",
+      "file": "internal/usecase/video/tracing.go",
+      "line": 16,
+      "kind": "struct"
+    },
+    {
+      "id": "internal/usecase/vocabulary.UseCase",
+      "file": "internal/usecase/vocabulary/vocabulary.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "pkg/firebaseauth.Verifier",
+      "file": "pkg/firebaseauth/firebase.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "pkg/httpserver.Option",
+      "file": "pkg/httpserver/options.go",
+      "line": 9,
+      "kind": "type"
+    },
+    {
+      "id": "pkg/httpserver.Server",
+      "file": "pkg/httpserver/server.go",
+      "line": 23,
+      "kind": "struct"
+    },
+    {
+      "id": "pkg/jwt.Manager",
+      "file": "pkg/jwt/jwt.go",
+      "line": 15,
+      "kind": "struct"
+    },
+    {
+      "id": "pkg/logger.Interface",
+      "file": "pkg/logger/logger.go",
+      "line": 12,
+      "kind": "interface"
+    },
+    {
+      "id": "pkg/logger.Logger",
+      "file": "pkg/logger/logger.go",
+      "line": 21,
+      "kind": "struct"
+    },
+    {
+      "id": "pkg/postgres.Option",
+      "file": "pkg/postgres/options.go",
+      "line": 6,
+      "kind": "type"
+    },
+    {
+      "id": "pkg/postgres.Postgres",
+      "file": "pkg/postgres/postgres.go",
+      "line": 23,
+      "kind": "struct"
+    },
+    {
+      "id": "pkg/tracing.Config",
+      "file": "pkg/tracing/tracing.go",
+      "line": 23,
+      "kind": "struct"
+    },
+    {
+      "id": "pkg/tracing.ShutdownFunc",
+      "file": "pkg/tracing/tracing.go",
+      "line": 20,
+      "kind": "type"
+    }
+  ]
+}

@@ -1,0 +1,249 @@
+@startuml 06-iap-subscription
+' Generated from Go AST; reviewed against internal/app/app.go and SQL migrations.
+title IAP, subscription, receipt va Unit of Work
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype polyline
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classFontSize 13
+skinparam nodesep 35
+skinparam ranksep 55
+hide circle
+package "internal/entity" as P_internal_entity #E7F3E8 {
+  class "IAPPlatform" as T_internal_entity_IAPPlatform <<Go type>> {
+  {static} {field} + PlatformIOS = "ios"
+  {static} {field} + PlatformAndroid = "android"
+  {field} underlying : string
+  --
+  {method} + Valid() bool
+  }
+  class "IAPReceipt" as T_internal_entity_IAPReceipt <<entity>> {
+  {field} + ID : int64
+  {field} + UserID : string
+  {field} + Platform : IAPPlatform
+  {field} + ProductID : string
+  {field} + TransactionID : string
+  {field} + OriginalTransactionID : string
+  {field} + PurchaseTime : time.Time
+  {field} + ExpiresTime : time.Time
+  {field} + RawPayload : json.RawMessage
+  {field} + CreatedAt : time.Time
+  }
+  class "IAPStatus" as T_internal_entity_IAPStatus <<entity>> {
+  {field} + IsPremium : bool
+  {field} + PremiumUntil : *time.Time
+  {field} + Subscription : *UserSubscription
+  }
+  class "StoreVerificationResult" as T_internal_entity_StoreVerificationResult <<entity>> {
+  {field} + Platform : IAPPlatform
+  {field} + ProductID : string
+  {field} + TransactionID : string
+  {field} + OriginalTransactionID : string
+  {field} + PurchaseTime : time.Time
+  {field} + ExpiresTime : time.Time
+  {field} + Status : SubscriptionStatus
+  {field} + AutoRenew : bool
+  {field} + Acknowledged : bool
+  {field} + EventTime : time.Time
+  {field} + RawPayload : json.RawMessage
+  }
+  class "SubscriptionStatus" as T_internal_entity_SubscriptionStatus <<Go type>> {
+  {static} {field} + SubscriptionActive = "active"
+  {static} {field} + SubscriptionExpired = "expired"
+  {static} {field} + SubscriptionInGracePeriod = "in_grace_period"
+  {static} {field} + SubscriptionCancelled = "cancelled"
+  {field} underlying : string
+  --
+  {method} + Entitled() bool
+  }
+  class "UserSubscription" as T_internal_entity_UserSubscription <<entity>> {
+  {field} + ID : int64
+  {field} + UserID : string
+  {field} + Platform : IAPPlatform
+  {field} + ProductID : string
+  {field} + OriginalTransactionID : string
+  {field} + Status : SubscriptionStatus
+  {field} + StartsAt : time.Time
+  {field} + ExpiresAt : time.Time
+  {field} + AutoRenew : bool
+  {field} + LastEventAt : time.Time
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  {field} + AllowTransfer : bool
+  }
+  class "VerifyPurchaseInput" as T_internal_entity_VerifyPurchaseInput <<entity>> {
+  {field} + Platform : IAPPlatform
+  {field} + ProductID : string
+  {field} + PurchaseToken : string
+  {field} + PackageName : string
+  }
+  class "WebhookEvent" as T_internal_entity_WebhookEvent <<entity>> {
+  {field} + Provider : string
+  {field} + EventID : string
+  {field} + EventTime : time.Time
+  {field} + Result : StoreVerificationResult
+  {field} + Ignored : bool
+  }
+}
+package "internal/gateway/googleplay" as P_internal_gateway_googleplay #E0F3F5 {
+  class "Client" as T_internal_gateway_googleplay_Client {
+  {field} - service : *androidpublisher.Service
+  --
+  {method} + VerifySubscription(ctx context.Context, packageName, purchaseToken string) (entity.StoreVerificationResult, error)
+  {method} + Acknowledge(ctx context.Context, packageName, productID, purchaseToken string) error
+  }
+}
+package "internal/repo/persistent/iap" as P_internal_repo_persistent_iap #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_iap_Repo <<repository>> {
+  {field} - pool : *postgres.Postgres
+  {field} - db : db
+  --
+  {method} + WithinTransaction(ctx context.Context, fn func(iaprepo.Repositories) error) (returnErr error)
+  {method} + Create(ctx context.Context, sub *entity.UserSubscription) error
+  {method} + Update(ctx context.Context, sub *entity.UserSubscription) error
+  {method} + GetActiveByUserID(ctx context.Context, userID string) (*entity.UserSubscription, error)
+  {method} + GetByOriginalTransactionID(ctx context.Context, originalID string) (*entity.UserSubscription, error)
+  {method} - getSubscription(ctx context.Context, where string, arg any) (*entity.UserSubscription, error)
+  {method} + UpsertSubscriptionTx(ctx context.Context, sub *entity.UserSubscription) (bool, error)
+  {method} + InsertReceipt(ctx context.Context, receipt *entity.IAPReceipt) error
+  {method} + CheckTransactionExists(ctx context.Context, transactionID string) (bool, error)
+  {method} + UpdatePremiumUntil(ctx context.Context, userID string, premiumUntil *time.Time) error
+  {method} + InsertWebhookEvent(ctx context.Context, provider, eventID string, eventTime time.Time) (bool, error)
+  }
+  interface "db" as T_internal_repo_persistent_iap_db {
+  {method} + Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+  {method} + QueryRow(context.Context, string, ...any) pgx.Row
+  }
+}
+package "internal/usecase" as P_internal_usecase #FFF3D9 {
+  interface "IAP" as T_internal_usecase_IAP {
+  {method} + VerifyPurchase(ctx context.Context, userID string, input entity.VerifyPurchaseInput) (entity.IAPStatus, error)
+  {method} + GetStatus(ctx context.Context, userID string) (entity.IAPStatus, error)
+  {method} + HandleGoogleWebhook(ctx context.Context, body []byte) error
+  }
+}
+package "internal/usecase/gateway" as P_internal_usecase_gateway #FFF3D9 {
+  interface "GoogleGateway" as T_internal_usecase_gateway_GoogleGateway {
+  {method} + VerifySubscription(ctx context.Context, packageName, purchaseToken string) (entity.StoreVerificationResult, error)
+  {method} + Acknowledge(ctx context.Context, packageName, productID, purchaseToken string) error
+  }
+}
+package "internal/usecase/iap" as P_internal_usecase_iap #FFF3D9 {
+  class "Config" as T_internal_usecase_iap_Config {
+  {field} + GooglePackageName : string
+  {field} + RestorePolicy : string
+  }
+  class "UseCase" as T_internal_usecase_iap_UseCase <<usecase>> {
+  {field} - google : iapgateway.GoogleGateway
+  {field} - uow : iaprepo.UnitOfWork
+  {field} - repo : iaprepo.SubscriptionRepo
+  {field} - cfg : Config
+  {field} - now : func() time.Time
+  --
+  {method} + VerifyPurchase(ctx context.Context, userID string, input entity.VerifyPurchaseInput) (entity.IAPStatus, error)
+  {method} + GetStatus(ctx context.Context, userID string) (entity.IAPStatus, error)
+  {method} + HandleGoogleWebhook(ctx context.Context, body []byte) error
+  {method} - persistWebhook(ctx context.Context, event *entity.WebhookEvent) error
+  {method} - persistResult(ctx context.Context, userID string, result *entity.StoreVerificationResult, provider, eventID string, ) error
+  }
+  class "developerNotification" as T_internal_usecase_iap_developerNotification {
+  {field} + PackageName : string
+  {field} + EventTimeMillis : string
+  {field} + TestNotification : json.RawMessage
+  {field} + SubscriptionNotification : *struct &#123; PurchaseToken string SubscriptionID string &#125;
+  }
+  class "pubSubEnvelope" as T_internal_usecase_iap_pubSubEnvelope {
+  {field} + Message : struct &#123; Data string MessageID string &#125;
+  }
+}
+package "internal/usecase/repo" as P_internal_usecase_repo #FFF3D9 {
+  interface "ReceiptRepo" as T_internal_usecase_repo_ReceiptRepo {
+  {method} + InsertReceipt(ctx context.Context, receipt *entity.IAPReceipt) error
+  {method} + CheckTransactionExists(ctx context.Context, transactionID string) (bool, error)
+  }
+  class "Repositories" as T_internal_usecase_repo_Repositories {
+  {field} + Subscriptions : SubscriptionRepo
+  {field} + Receipts : ReceiptRepo
+  {field} + Users : UserRepo
+  {field} + WebhookEvents : WebhookEventRepo
+  }
+  interface "SubscriptionRepo" as T_internal_usecase_repo_SubscriptionRepo {
+  {method} + Create(ctx context.Context, subscription *entity.UserSubscription) error
+  {method} + Update(ctx context.Context, subscription *entity.UserSubscription) error
+  {method} + GetActiveByUserID(ctx context.Context, userID string) (*entity.UserSubscription, error)
+  {method} + GetByOriginalTransactionID(ctx context.Context, originalTransactionID string) (*entity.UserSubscription, error)
+  {method} + UpsertSubscriptionTx(ctx context.Context, subscription *entity.UserSubscription) (bool, error)
+  }
+  interface "UnitOfWork" as T_internal_usecase_repo_UnitOfWork {
+  {method} + WithinTransaction(ctx context.Context, fn func(Repositories) error) error
+  }
+  interface "UserRepo" as T_internal_usecase_repo_UserRepo {
+  {method} + UpdatePremiumUntil(ctx context.Context, userID string, premiumUntil *time.Time) error
+  }
+  interface "WebhookEventRepo" as T_internal_usecase_repo_WebhookEventRepo {
+  {method} + InsertWebhookEvent(ctx context.Context, provider, eventID string, eventTime time.Time) (bool, error)
+  }
+}
+package "pkg/postgres" as P_pkg_postgres #EEEEEE {
+  class "Postgres" as T_pkg_postgres_Postgres {
+  {field} - maxPoolSize : int
+  {field} - connAttempts : int
+  {field} - connTimeout : time.Duration
+  {field} + Builder : squirrel.StatementBuilderType
+  {field} + Pool : *pgxpool.Pool
+  --
+  {method} + Close()
+  }
+}
+T_internal_entity_IAPReceipt ..> T_internal_entity_IAPPlatform : Platform type
+T_internal_entity_IAPStatus --> "0..1" T_internal_entity_UserSubscription : Subscription
+T_internal_entity_StoreVerificationResult ..> T_internal_entity_IAPPlatform : Platform type
+T_internal_entity_StoreVerificationResult ..> T_internal_entity_SubscriptionStatus : Status type
+T_internal_entity_UserSubscription ..> T_internal_entity_IAPPlatform : Platform type
+T_internal_entity_UserSubscription ..> T_internal_entity_SubscriptionStatus : Status type
+T_internal_entity_VerifyPurchaseInput ..> T_internal_entity_IAPPlatform : Platform type
+T_internal_entity_WebhookEvent --> "1" T_internal_entity_StoreVerificationResult : Result
+T_internal_gateway_googleplay_Client ..> T_internal_entity_StoreVerificationResult : parameter / result
+T_internal_gateway_googleplay_Client ..|> T_internal_usecase_gateway_GoogleGateway
+T_internal_repo_persistent_iap_Repo --> "0..1" T_pkg_postgres_Postgres : pool
+T_internal_repo_persistent_iap_Repo --> T_internal_repo_persistent_iap_db : db
+T_internal_repo_persistent_iap_Repo ..> T_internal_entity_IAPReceipt : parameter / result
+T_internal_repo_persistent_iap_Repo ..> T_internal_entity_UserSubscription : parameter / result
+T_internal_repo_persistent_iap_Repo ..> T_internal_usecase_repo_Repositories : parameter / result
+T_internal_repo_persistent_iap_Repo ..|> T_internal_usecase_repo_ReceiptRepo
+T_internal_repo_persistent_iap_Repo ..|> T_internal_usecase_repo_SubscriptionRepo
+T_internal_repo_persistent_iap_Repo ..|> T_internal_usecase_repo_UnitOfWork
+T_internal_repo_persistent_iap_Repo ..|> T_internal_usecase_repo_UserRepo
+T_internal_repo_persistent_iap_Repo ..|> T_internal_usecase_repo_WebhookEventRepo
+T_internal_usecase_IAP ..> T_internal_entity_IAPStatus : parameter / result
+T_internal_usecase_IAP ..> T_internal_entity_VerifyPurchaseInput : parameter / result
+T_internal_usecase_gateway_GoogleGateway ..> T_internal_entity_StoreVerificationResult : parameter / result
+T_internal_usecase_iap_UseCase --> "1" T_internal_usecase_iap_Config : cfg
+T_internal_usecase_iap_UseCase --> T_internal_usecase_gateway_GoogleGateway : google
+T_internal_usecase_iap_UseCase --> T_internal_usecase_repo_SubscriptionRepo : repo
+T_internal_usecase_iap_UseCase --> T_internal_usecase_repo_UnitOfWork : uow
+T_internal_usecase_iap_UseCase ..> T_internal_entity_IAPStatus : parameter / result
+T_internal_usecase_iap_UseCase ..> T_internal_entity_StoreVerificationResult : parameter / result
+T_internal_usecase_iap_UseCase ..> T_internal_entity_VerifyPurchaseInput : parameter / result
+T_internal_usecase_iap_UseCase ..> T_internal_entity_WebhookEvent : parameter / result
+T_internal_usecase_iap_UseCase ..|> T_internal_usecase_IAP
+T_internal_usecase_repo_ReceiptRepo ..> T_internal_entity_IAPReceipt : parameter / result
+T_internal_usecase_repo_Repositories --> T_internal_usecase_repo_ReceiptRepo : Receipts
+T_internal_usecase_repo_Repositories --> T_internal_usecase_repo_SubscriptionRepo : Subscriptions
+T_internal_usecase_repo_Repositories --> T_internal_usecase_repo_UserRepo : Users
+T_internal_usecase_repo_Repositories --> T_internal_usecase_repo_WebhookEventRepo : WebhookEvents
+T_internal_usecase_repo_SubscriptionRepo ..> T_internal_entity_UserSubscription : parameter / result
+T_internal_usecase_repo_UnitOfWork ..> T_internal_usecase_repo_Repositories : parameter / result
+legend left
+  + exported (Go) / - unexported (Go)
+  --> field / injected dependency / embedding
+  ..|> implicit interface implementation
+  ..> parameter, result or named type
+  Dashed green arrow: ID / SQL association
+  Go embedding does not mean class inheritance.
+endlegend
+@enduml

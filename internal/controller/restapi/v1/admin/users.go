@@ -13,11 +13,13 @@ import (
 )
 
 // @Summary List application users
+// @Description List users with their current premium entitlement and preferred subscription (entitled first, otherwise latest store event). Store credentials and receipts are excluded.
 // @Tags admin-users
 // @Produce json
 // @Param search query string false "Email or username"
 // @Param role query string false "Role" Enums(user,admin)
 // @Param is_active query bool false "Active status"
+// @Param is_premium query bool false "Current premium entitlement"
 // @Param limit query int false "Page size" default(20) maximum(100)
 // @Param offset query int false "Offset" default(0)
 // @Success 200 {object} entity.UserList
@@ -45,6 +47,13 @@ func (ctrl *controller) listUsers(ctx *fiber.Ctx) error {
 			return errorResponse(ctx, http.StatusBadRequest, "invalid is_active")
 		}
 		filter.IsActive = &value
+	}
+	if raw := ctx.Query("is_premium"); raw != "" {
+		value, parseErr := strconv.ParseBool(raw)
+		if parseErr != nil {
+			return errorResponse(ctx, http.StatusBadRequest, "invalid is_premium")
+		}
+		filter.IsPremium = &value
 	}
 	result, err := ctrl.adminUsers.ListUsers(ctx.UserContext(), filter)
 	if err != nil {

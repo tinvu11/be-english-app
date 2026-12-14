@@ -1,0 +1,799 @@
+@startuml 01-domain-entities
+' Generated from Go AST; reviewed against internal/app/app.go and SQL migrations.
+title Domain model - Toan bo entity va quan he
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype polyline
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classFontSize 13
+skinparam nodesep 35
+skinparam ranksep 55
+hide circle
+package "internal/entity" as P_internal_entity #E7F3E8 {
+  class "AdminSubscription" as T_internal_entity_AdminSubscription <<entity>> {
+  {field} + ID : int64
+  {field} + Platform : IAPPlatform
+  {field} + ProductID : string
+  {field} + Status : SubscriptionStatus
+  {field} + StartsAt : time.Time
+  {field} + ExpiresAt : time.Time
+  {field} + AutoRenew : bool
+  {field} + UpdatedAt : time.Time
+  }
+  class "AdminUser" as T_internal_entity_AdminUser <<entity>> {
+  {field} + <<embed>> : User
+  {field} + IAP : AdminUserIAP
+  }
+  class "AdminUserIAP" as T_internal_entity_AdminUserIAP <<entity>> {
+  {field} + IsPremium : bool
+  {field} + PremiumUntil : *time.Time
+  {field} + Subscription : *AdminSubscription
+  }
+  class "AudioTranscription" as T_internal_entity_AudioTranscription <<entity>> {
+  {field} + LanguageCode : string
+  {field} + Segments : []AudioTranscriptionSegment
+  }
+  class "AudioTranscriptionSegment" as T_internal_entity_AudioTranscriptionSegment <<entity>> {
+  {field} + StartSeconds : float64
+  {field} + EndSeconds : float64
+  {field} + Text : string
+  }
+  class "AuthIdentity" as T_internal_entity_AuthIdentity <<entity>> {
+  {field} + UID : string
+  {field} + Email : string
+  {field} + Name : string
+  {field} + Picture : string
+  }
+  class "Caption" as T_internal_entity_Caption <<entity>> {
+  {field} + ID : int64
+  {field} + VideoID : int64
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Content : string
+  {field} + PinyinOrFurigana : string
+  {field} + Translations : []CaptionTranslation
+  {field} + CreatedAt : time.Time
+  }
+  class "CaptionFilter" as T_internal_entity_CaptionFilter <<entity>> {
+  {field} + Limit : int
+  {field} + Offset : int
+  }
+  class "CaptionInput" as T_internal_entity_CaptionInput <<entity>> {
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Content : string
+  {field} + PinyinOrFurigana : string
+  {field} + Translations : []CaptionTranslationInput
+  }
+  class "CaptionList" as T_internal_entity_CaptionList <<entity>> {
+  {field} + Items : []Caption
+  {field} + Total : int
+  }
+  class "CaptionText" as T_internal_entity_CaptionText <<entity>> {
+  {field} + CaptionID : int64
+  {field} + Order : int
+  {field} + Text : string
+  }
+  class "CaptionTranslation" as T_internal_entity_CaptionTranslation <<entity>> {
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + LanguageName : string
+  {field} + Text : string
+  }
+  class "CaptionTranslationInput" as T_internal_entity_CaptionTranslationInput <<entity>> {
+  {field} + LanguageID : int
+  {field} + Text : string
+  }
+  class "CaptionTranslationRequest" as T_internal_entity_CaptionTranslationRequest <<entity>> {
+  {field} + SourceLanguage : string
+  {field} + TargetLanguage : string
+  {field} + Items : []CaptionText
+  }
+  class "CaptionTranslationResult" as T_internal_entity_CaptionTranslationResult <<entity>> {
+  {field} + VideoID : int64
+  {field} + SourceLanguageCode : string
+  {field} + TargetLanguageCode : string
+  {field} + TranslatedCount : int
+  {field} + SkippedCount : int
+  }
+  class "CaptionTranslationUpsert" as T_internal_entity_CaptionTranslationUpsert <<entity>> {
+  {field} + CaptionID : int64
+  {field} + Text : string
+  }
+  class "Channel" as T_internal_entity_Channel <<entity>> {
+  {field} + ID : int
+  {field} + ChannelYouTubeID : string
+  {field} + ChannelName : string
+  {field} + AvatarURL : string
+  {field} + IsActive : bool
+  {field} + CreatedAt : time.Time
+  }
+  class "Dashboard" as T_internal_entity_Dashboard <<entity>> {
+  {field} + GeneratedAt : time.Time
+  {field} + Days : int
+  {field} + Totals : DashboardTotals
+  {field} + Period : DashboardPeriod
+  {field} + VideoStatus : DashboardVideoStatus
+  {field} + Daily : []DashboardDay
+  {field} + RecentVideos : []DashboardVideo
+  }
+  class "DashboardDay" as T_internal_entity_DashboardDay <<entity>> {
+  {field} + Date : string
+  {field} + NewUsers : int
+  {field} + NewVideos : int
+  }
+  class "DashboardPeriod" as T_internal_entity_DashboardPeriod <<entity>> {
+  {field} + NewUsers : int
+  {field} + NewVideos : int
+  {field} + ActiveLearners : int
+  }
+  class "DashboardTotals" as T_internal_entity_DashboardTotals <<entity>> {
+  {field} + Users : int
+  {field} + ActiveUsers : int
+  {field} + Videos : int
+  {field} + UserImportedVideos : int
+  {field} + Channels : int
+  {field} + ActiveChannels : int
+  {field} + Captions : int
+  {field} + VideosWithoutCaptions : int
+  {field} + Languages : int
+  {field} + Topics : int
+  {field} + Levels : int
+  }
+  class "DashboardVideo" as T_internal_entity_DashboardVideo <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + ThumbnailURL : string
+  {field} + Status : string
+  {field} + ChannelName : string
+  {field} + LanguageCode : string
+  {field} + CaptionCount : int
+  {field} + CreatedAt : time.Time
+  }
+  class "DashboardVideoStatus" as T_internal_entity_DashboardVideoStatus <<entity>> {
+  {field} + Published : int
+  {field} + Draft : int
+  {field} + Archived : int
+  }
+  class "DictationProgress" as T_internal_entity_DictationProgress <<entity>> {
+  {field} + VideoID : int64
+  {field} + CaptionID : int64
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Content : string
+  {field} + CompletedAt : time.Time
+  }
+  class "DictationProgressList" as T_internal_entity_DictationProgressList <<entity>> {
+  {field} + Items : []DictationProgress
+  {field} + Total : int
+  }
+  class "DictionaryEntry" as T_internal_entity_DictionaryEntry <<entity>> {
+  {field} + ID : int64
+  {field} + Word : string
+  {field} + SourceLanguageID : int
+  {field} + TargetLanguageID : int
+  {field} + PhoneticOrPinyin : string
+  {field} + PartOfSpeech : string
+  {field} + AudioURL : string
+  {field} + Meaning : string
+  {field} + Example1Sentence : string
+  {field} + Example1Translation : string
+  {field} + Example2Sentence : string
+  {field} + Example2Translation : string
+  {field} + CreatedAt : time.Time
+  }
+  class "DictionaryInput" as T_internal_entity_DictionaryInput <<entity>> {
+  {field} + Word : string
+  {field} + SourceLanguageID : int
+  {field} + TargetLanguageID : int
+  {field} + PhoneticOrPinyin : string
+  {field} + PartOfSpeech : string
+  {field} + AudioURL : string
+  {field} + Meaning : string
+  {field} + Example1Sentence : string
+  {field} + Example1Translation : string
+  {field} + Example2Sentence : string
+  {field} + Example2Translation : string
+  }
+  class "FeatureKey" as T_internal_entity_FeatureKey <<Go type>> {
+  {static} {field} + FeatureYouTubeImport = "youtube_import"
+  {static} {field} + FeatureShadowingAssessment = "shadowing_assessment"
+  {field} underlying : string
+  --
+  {method} + Valid() bool
+  }
+  class "GeneratedLocalizedContent" as T_internal_entity_GeneratedLocalizedContent <<entity>> {
+  {field} + Summary : string
+  {field} + Vocabulary : []GeneratedVocabulary
+  }
+  class "GeneratedQuiz" as T_internal_entity_GeneratedQuiz <<entity>> {
+  {field} + Question : string
+  {field} + Options : []string
+  {field} + CorrectOption : int
+  {field} + Explanation : string
+  }
+  class "GeneratedVocabulary" as T_internal_entity_GeneratedVocabulary <<entity>> {
+  {field} + Word : string
+  {field} + PhoneticOrPinyin : string
+  {field} + PartOfSpeech : string
+  {field} + Meaning : string
+  {field} + Example1Sentence : string
+  {field} + Example1Translation : string
+  {field} + Example2Sentence : string
+  {field} + Example2Translation : string
+  }
+  class "IAPPlatform" as T_internal_entity_IAPPlatform <<Go type>> {
+  {static} {field} + PlatformIOS = "ios"
+  {static} {field} + PlatformAndroid = "android"
+  {field} underlying : string
+  --
+  {method} + Valid() bool
+  }
+  class "IAPReceipt" as T_internal_entity_IAPReceipt <<entity>> {
+  {field} + ID : int64
+  {field} + UserID : string
+  {field} + Platform : IAPPlatform
+  {field} + ProductID : string
+  {field} + TransactionID : string
+  {field} + OriginalTransactionID : string
+  {field} + PurchaseTime : time.Time
+  {field} + ExpiresTime : time.Time
+  {field} + RawPayload : json.RawMessage
+  {field} + CreatedAt : time.Time
+  }
+  class "IAPStatus" as T_internal_entity_IAPStatus <<entity>> {
+  {field} + IsPremium : bool
+  {field} + PremiumUntil : *time.Time
+  {field} + Subscription : *UserSubscription
+  }
+  class "Language" as T_internal_entity_Language <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + Name : string
+  {field} + FlagEmoji : string
+  {field} + IsLearnable : bool
+  {field} + IsActive : bool
+  {field} + CreatedAt : time.Time
+  }
+  class "LearningCaption" as T_internal_entity_LearningCaption <<entity>> {
+  {field} + Order : int
+  {field} + Text : string
+  }
+  class "LearningQuiz" as T_internal_entity_LearningQuiz <<entity>> {
+  {field} + ID : int64
+  {field} + Order : int
+  {field} + Question : string
+  {field} + Options : []LearningQuizOption
+  {field} + CorrectOption : int
+  {field} + Explanation : string
+  }
+  class "LearningQuizOption" as T_internal_entity_LearningQuizOption <<entity>> {
+  {field} + Order : int
+  {field} + Content : string
+  }
+  class "Level" as T_internal_entity_Level <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + LanguageID : int
+  {field} + CreatedAt : time.Time
+  {field} + Translations : []LevelTranslation
+  }
+  class "LevelTranslation" as T_internal_entity_LevelTranslation <<entity>> {
+  {field} + LanguageID : int
+  {field} + Name : string
+  }
+  class "LocalizedContentGenerationRequest" as T_internal_entity_LocalizedContentGenerationRequest <<entity>> {
+  {field} + SourceLanguageCode : string
+  {field} + SourceLanguageName : string
+  {field} + TargetLanguageCode : string
+  {field} + TargetLanguageName : string
+  {field} + Captions : []LearningCaption
+  }
+  class "PronunciationAssessment" as T_internal_entity_PronunciationAssessment <<entity>> {
+  {field} + Provider : string
+  {field} + AccuracyScore : float64
+  {field} + FluencyScore : float64
+  {field} + CompletenessScore : float64
+  {field} + PronunciationScore : float64
+  {field} + ProsodyScore : *float64
+  {field} + DurationMS : int64
+  {field} + Words : []ShadowingWordResult
+  {field} + ProviderResponse : json.RawMessage
+  }
+  class "PronunciationAssessmentInput" as T_internal_entity_PronunciationAssessmentInput <<entity>> {
+  {field} + Audio : []byte
+  {field} + ContentType : string
+  {field} + ReferenceText : string
+  {field} + Locale : string
+  }
+  class "QuizGenerationRequest" as T_internal_entity_QuizGenerationRequest <<entity>> {
+  {field} + SourceLanguageCode : string
+  {field} + Captions : []LearningCaption
+  }
+  class "QuotaExceededError" as T_internal_entity_QuotaExceededError <<entity>> {
+  {field} + Status : QuotaStatus
+  --
+  {method} + Error() string
+  {method} + Unwrap() error
+  }
+  class "QuotaStatus" as T_internal_entity_QuotaStatus <<entity>> {
+  {field} + Feature : FeatureKey
+  {field} + Limit : int
+  {field} + Used : int
+  {field} + Remaining : int
+  {field} + ResetAt : time.Time
+  {field} + Unlimited : bool
+  }
+  class "SRTTranslationFile" as T_internal_entity_SRTTranslationFile <<entity>> {
+  {field} + LanguageID : int
+  {field} + Data : []byte
+  }
+  class "ShadowingAttempt" as T_internal_entity_ShadowingAttempt <<entity>> {
+  {field} + ID : int64
+  {field} + VideoID : int64
+  {field} + CaptionID : int64
+  {field} + Provider : string
+  {field} + Locale : string
+  {field} + ReferenceText : string
+  {field} + AccuracyScore : float64
+  {field} + FluencyScore : float64
+  {field} + CompletenessScore : float64
+  {field} + PronunciationScore : float64
+  {field} + ProsodyScore : *float64
+  {field} + DurationMS : int64
+  {field} + Passed : bool
+  {field} + Words : []ShadowingWordResult
+  {field} + CreatedAt : time.Time
+  {field} + ProviderResponse : json.RawMessage
+  }
+  class "ShadowingAttemptList" as T_internal_entity_ShadowingAttemptList <<entity>> {
+  {field} + Items : []ShadowingAttempt
+  {field} + Total : int
+  }
+  class "ShadowingPrompt" as T_internal_entity_ShadowingPrompt <<entity>> {
+  {field} + VideoID : int64
+  {field} + CaptionID : int64
+  {field} + ReferenceText : string
+  {field} + LanguageCode : string
+  }
+  class "ShadowingWordResult" as T_internal_entity_ShadowingWordResult <<entity>> {
+  {field} + Order : int
+  {field} + Word : string
+  {field} + AccuracyScore : float64
+  {field} + ErrorType : string
+  {field} + Phonemes : json.RawMessage
+  }
+  class "StoreVerificationResult" as T_internal_entity_StoreVerificationResult <<entity>> {
+  {field} + Platform : IAPPlatform
+  {field} + ProductID : string
+  {field} + TransactionID : string
+  {field} + OriginalTransactionID : string
+  {field} + PurchaseTime : time.Time
+  {field} + ExpiresTime : time.Time
+  {field} + Status : SubscriptionStatus
+  {field} + AutoRenew : bool
+  {field} + Acknowledged : bool
+  {field} + EventTime : time.Time
+  {field} + RawPayload : json.RawMessage
+  }
+  class "SubscriptionStatus" as T_internal_entity_SubscriptionStatus <<Go type>> {
+  {static} {field} + SubscriptionActive = "active"
+  {static} {field} + SubscriptionExpired = "expired"
+  {static} {field} + SubscriptionInGracePeriod = "in_grace_period"
+  {static} {field} + SubscriptionCancelled = "cancelled"
+  {field} underlying : string
+  --
+  {method} + Entitled() bool
+  }
+  class "Topic" as T_internal_entity_Topic <<entity>> {
+  {field} + ID : int
+  {field} + Slug : string
+  {field} + IconURL : string
+  {field} + IsActive : bool
+  {field} + CreatedAt : time.Time
+  {field} + Translations : []TopicTranslation
+  }
+  class "TopicTranslation" as T_internal_entity_TopicTranslation <<entity>> {
+  {field} + LanguageID : int
+  {field} + Name : string
+  }
+  class "TranslatedCaption" as T_internal_entity_TranslatedCaption <<entity>> {
+  {field} + CaptionID : int64
+  {field} + Order : int
+  {field} + Text : string
+  }
+  class "UnlearnedVocabularyFilter" as T_internal_entity_UnlearnedVocabularyFilter <<entity>> {
+  {field} + VocabSetID : *int64
+  {field} + Limit : *int
+  }
+  class "User" as T_internal_entity_User <<entity>> {
+  {field} + ID : string
+  {field} + FirebaseUID : string
+  {field} + Username : string
+  {field} + Email : string
+  {field} + Role : string
+  {field} + AvatarURL : string
+  {field} + NativeLanguageID : *int
+  {field} + TargetLanguageID : *int
+  {field} + IsActive : bool
+  {field} + PremiumUntil : *time.Time
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "UserFilter" as T_internal_entity_UserFilter <<entity>> {
+  {field} + Search : string
+  {field} + Role : string
+  {field} + IsActive : *bool
+  {field} + IsPremium : *bool
+  {field} + Limit : int
+  {field} + Offset : int
+  }
+  class "UserList" as T_internal_entity_UserList <<entity>> {
+  {field} + Items : []AdminUser
+  {field} + Total : int
+  }
+  class "UserSubscription" as T_internal_entity_UserSubscription <<entity>> {
+  {field} + ID : int64
+  {field} + UserID : string
+  {field} + Platform : IAPPlatform
+  {field} + ProductID : string
+  {field} + OriginalTransactionID : string
+  {field} + Status : SubscriptionStatus
+  {field} + StartsAt : time.Time
+  {field} + ExpiresAt : time.Time
+  {field} + AutoRenew : bool
+  {field} + LastEventAt : time.Time
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  {field} + AllowTransfer : bool
+  }
+  class "UserVideo" as T_internal_entity_UserVideo <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + YouTubeID : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + LevelCode : string
+  {field} + LastPositionSeconds : int
+  {field} + LastWatchedAt : time.Time
+  {field} + SavedAt : time.Time
+  }
+  class "UserVideoList" as T_internal_entity_UserVideoList <<entity>> {
+  {field} + Items : []UserVideo
+  {field} + Total : int
+  }
+  class "UserVocabulary" as T_internal_entity_UserVocabulary <<entity>> {
+  {field} + ID : int64
+  {field} + VocabSetID : int64
+  {field} + CaptionID : *int64
+  {field} + Entry : DictionaryEntry
+  {field} + IsLearned : bool
+  {field} + LearnedAt : *time.Time
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "UserVocabularyFilter" as T_internal_entity_UserVocabularyFilter <<entity>> {
+  {field} + VocabSetID : *int64
+  {field} + Search : string
+  }
+  class "UserVocabularyInput" as T_internal_entity_UserVocabularyInput <<entity>> {
+  {field} + DictionaryID : int64
+  {field} + VocabSetID : int64
+  {field} + CaptionID : *int64
+  }
+  class "UserVocabularyUpdate" as T_internal_entity_UserVocabularyUpdate <<entity>> {
+  {field} + VocabSetID : int64
+  {field} + CaptionID : *int64
+  {field} + IsLearned : bool
+  }
+  class "UserYouTubeVideoResult" as T_internal_entity_UserYouTubeVideoResult <<entity>> {
+  {field} + Video : Video
+  {field} + Reused : bool
+  {field} + CaptionImported : bool
+  {field} + CaptionSource : string
+  }
+  class "VerifyPurchaseInput" as T_internal_entity_VerifyPurchaseInput <<entity>> {
+  {field} + Platform : IAPPlatform
+  {field} + ProductID : string
+  {field} + PurchaseToken : string
+  {field} + PackageName : string
+  }
+  class "Video" as T_internal_entity_Video <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + YouTubeID : string
+  {field} + VideoURL : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + Status : string
+  {field} + Language : VideoLanguage
+  {field} + Level : VideoLevel
+  {field} + Channel : VideoChannel
+  {field} + Topics : []VideoTopic
+  {field} + CaptionAvailability : VideoCaptionAvailability
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "VideoCaptionAvailability" as T_internal_entity_VideoCaptionAvailability <<entity>> {
+  {field} + CaptionCount : int
+  {field} + HasOriginal : bool
+  {field} + Translations : []VideoCaptionTranslationAvailability
+  }
+  class "VideoCaptionItem" as T_internal_entity_VideoCaptionItem <<entity>> {
+  {field} + ID : int64
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Text : string
+  }
+  class "VideoCaptionTranslationAvailability" as T_internal_entity_VideoCaptionTranslationAvailability <<entity>> {
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + LanguageName : string
+  {field} + TranslatedCaptionCount : int
+  {field} + IsComplete : bool
+  }
+  class "VideoCaptions" as T_internal_entity_VideoCaptions <<entity>> {
+  {field} + VideoID : int64
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + Items : []VideoCaptionItem
+  {field} + Total : int
+  }
+  class "VideoChannel" as T_internal_entity_VideoChannel <<entity>> {
+  {field} + ID : int
+  {field} + ChannelYouTubeID : string
+  {field} + Name : string
+  {field} + AvatarURL : string
+  }
+  class "VideoFilter" as T_internal_entity_VideoFilter <<entity>> {
+  {field} + LanguageID : *int
+  {field} + LevelID : *int
+  {field} + ChannelID : *int
+  {field} + TopicID : *int
+  {field} + Status : string
+  {field} + Search : string
+  {field} + OnlyActiveChannels : bool
+  {field} + OnlyLearnableLanguages : bool
+  {field} + PerChannelLimit : int
+  {field} + Limit : int
+  {field} + Offset : int
+  }
+  class "VideoInput" as T_internal_entity_VideoInput <<entity>> {
+  {field} + Title : string
+  {field} + YouTubeID : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + Status : string
+  {field} + LanguageID : int
+  {field} + LevelID : int
+  {field} + ChannelID : int
+  {field} + TopicIDs : []int
+  }
+  class "VideoLanguage" as T_internal_entity_VideoLanguage <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + Name : string
+  {field} + FlagEmoji : string
+  }
+  class "VideoLearningContent" as T_internal_entity_VideoLearningContent <<entity>> {
+  {field} + VideoID : int64
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + Summary : string
+  {field} + Quizzes : []LearningQuiz
+  {field} + Vocabulary : []DictionaryEntry
+  }
+  class "VideoLevel" as T_internal_entity_VideoLevel <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + Name : string
+  }
+  class "VideoList" as T_internal_entity_VideoList <<entity>> {
+  {field} + Items : []Video
+  {field} + Total : int
+  }
+  class "VideoState" as T_internal_entity_VideoState <<entity>> {
+  {field} + Watched : bool
+  {field} + Saved : bool
+  {field} + LastPositionSeconds : int
+  }
+  class "VideoSummary" as T_internal_entity_VideoSummary <<entity>> {
+  {field} + VideoID : int64
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + Content : string
+  {field} + CreatedAt : time.Time
+  }
+  class "VideoTopic" as T_internal_entity_VideoTopic <<entity>> {
+  {field} + ID : int
+  {field} + Slug : string
+  {field} + Name : string
+  {field} + IconURL : string
+  }
+  class "VocabularyCategorySummary" as T_internal_entity_VocabularyCategorySummary <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + ColorHex : string
+  {field} + TotalWords : int
+  {field} + LearnedWords : int
+  {field} + UnlearnedWords : int
+  }
+  class "VocabularyLanguages" as T_internal_entity_VocabularyLanguages <<entity>> {
+  {field} + SourceLanguageID : int
+  {field} + TargetLanguageID : int
+  }
+  class "VocabularyLookupResult" as T_internal_entity_VocabularyLookupResult <<entity>> {
+  {field} + Entry : DictionaryEntry
+  {field} + Reused : bool
+  }
+  class "VocabularyOverview" as T_internal_entity_VocabularyOverview <<entity>> {
+  {field} + TotalWords : int
+  {field} + LearnedWords : int
+  {field} + UnlearnedWords : int
+  {field} + Categories : []VocabularyCategorySummary
+  }
+  class "VocabularySet" as T_internal_entity_VocabularySet <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + ColorHex : string
+  {field} + SourceLanguageID : int
+  {field} + TargetLanguageID : int
+  {field} + WordCount : int
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "VocabularyTranslation" as T_internal_entity_VocabularyTranslation <<entity>> {
+  {field} + PhoneticOrPinyin : string
+  {field} + PartOfSpeech : string
+  {field} + Meaning : string
+  {field} + Example1Sentence : string
+  {field} + Example1Translation : string
+  {field} + Example2Sentence : string
+  {field} + Example2Translation : string
+  }
+  class "VocabularyTranslationRequest" as T_internal_entity_VocabularyTranslationRequest <<entity>> {
+  {field} + Word : string
+  {field} + SourceLanguageCode : string
+  {field} + SourceLanguageName : string
+  {field} + TargetLanguageCode : string
+  {field} + TargetLanguageName : string
+  }
+  class "WebhookEvent" as T_internal_entity_WebhookEvent <<entity>> {
+  {field} + Provider : string
+  {field} + EventID : string
+  {field} + EventTime : time.Time
+  {field} + Result : StoreVerificationResult
+  {field} + Ignored : bool
+  }
+  class "YouTubeCaptionImportResult" as T_internal_entity_YouTubeCaptionImportResult <<entity>> {
+  {field} + VideoID : int64
+  {field} + LanguageCode : string
+  {field} + Source : string
+  {field} + ImportedCount : int
+  }
+  class "YouTubeProviderStatusError" as T_internal_entity_YouTubeProviderStatusError <<entity>> {
+  {field} + StatusCode : int
+  {field} + Reason : string
+  --
+  {method} + Error() string
+  {method} + Unwrap() error
+  }
+  class "YouTubeVideoPreview" as T_internal_entity_YouTubeVideoPreview <<entity>> {
+  {field} + YouTubeID : string
+  {field} + Title : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + ChannelYouTubeID : string
+  {field} + ChannelName : string
+  }
+}
+T_internal_entity_AdminSubscription ..> T_internal_entity_IAPPlatform : Platform type
+T_internal_entity_AdminSubscription ..> T_internal_entity_SubscriptionStatus : Status type
+T_internal_entity_AdminUser --> "1" T_internal_entity_AdminUserIAP : IAP
+T_internal_entity_AdminUser --> "1" T_internal_entity_User : embeds
+T_internal_entity_AdminUserIAP --> "0..1" T_internal_entity_AdminSubscription : Subscription
+T_internal_entity_AudioTranscription --> "0..*" T_internal_entity_AudioTranscriptionSegment : Segments
+T_internal_entity_Caption "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_Caption --> "0..*" T_internal_entity_CaptionTranslation : Translations
+T_internal_entity_CaptionInput --> "0..*" T_internal_entity_CaptionTranslationInput : Translations
+T_internal_entity_CaptionList --> "0..*" T_internal_entity_Caption : Items
+T_internal_entity_CaptionTranslation "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_CaptionTranslationRequest --> "0..*" T_internal_entity_CaptionText : Items
+T_internal_entity_Dashboard --> "0..*" T_internal_entity_DashboardDay : Daily
+T_internal_entity_Dashboard --> "0..*" T_internal_entity_DashboardVideo : RecentVideos
+T_internal_entity_Dashboard --> "1" T_internal_entity_DashboardPeriod : Period
+T_internal_entity_Dashboard --> "1" T_internal_entity_DashboardTotals : Totals
+T_internal_entity_Dashboard --> "1" T_internal_entity_DashboardVideoStatus : VideoStatus
+T_internal_entity_DictationProgress "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Caption : CaptionID
+T_internal_entity_DictationProgress "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_DictationProgressList --> "0..*" T_internal_entity_DictationProgress : Items
+T_internal_entity_DictionaryEntry "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : SourceLanguageID
+T_internal_entity_DictionaryEntry "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : TargetLanguageID
+T_internal_entity_GeneratedLocalizedContent --> "0..*" T_internal_entity_GeneratedVocabulary : Vocabulary
+T_internal_entity_IAPReceipt "0..*" -[#788B83,dashed]-> "1" T_internal_entity_User : UserID
+T_internal_entity_IAPReceipt ..> T_internal_entity_IAPPlatform : Platform type
+T_internal_entity_IAPStatus --> "0..1" T_internal_entity_UserSubscription : Subscription
+T_internal_entity_LearningQuiz "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : video_quizzes.video_id
+T_internal_entity_LearningQuiz --> "0..*" T_internal_entity_LearningQuizOption : Options
+T_internal_entity_Level "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_Level --> "0..*" T_internal_entity_LevelTranslation : Translations
+T_internal_entity_LevelTranslation "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_LocalizedContentGenerationRequest --> "0..*" T_internal_entity_LearningCaption : Captions
+T_internal_entity_PronunciationAssessment --> "0..*" T_internal_entity_ShadowingWordResult : Words
+T_internal_entity_QuizGenerationRequest --> "0..*" T_internal_entity_LearningCaption : Captions
+T_internal_entity_QuotaExceededError --> "1" T_internal_entity_QuotaStatus : Status
+T_internal_entity_QuotaStatus ..> T_internal_entity_FeatureKey : Feature type
+T_internal_entity_ShadowingAttempt "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Caption : CaptionID
+T_internal_entity_ShadowingAttempt "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_ShadowingAttempt --> "0..*" T_internal_entity_ShadowingWordResult : Words
+T_internal_entity_ShadowingAttemptList --> "0..*" T_internal_entity_ShadowingAttempt : Items
+T_internal_entity_ShadowingPrompt "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Caption : CaptionID
+T_internal_entity_ShadowingPrompt "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_StoreVerificationResult ..> T_internal_entity_IAPPlatform : Platform type
+T_internal_entity_StoreVerificationResult ..> T_internal_entity_SubscriptionStatus : Status type
+T_internal_entity_Topic --> "0..*" T_internal_entity_TopicTranslation : Translations
+T_internal_entity_TopicTranslation "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_User "0..*" -[#788B83,dashed]-> "0..*" T_internal_entity_Video : user_videos / watch_history / watch_later
+T_internal_entity_User "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : NativeLanguageID
+T_internal_entity_User "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : TargetLanguageID
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_DictationProgress : dictation_progress.user_id
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_ShadowingAttempt : shadowing_attempts.user_id
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_UserVocabulary : user_vocabularies.user_id
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_VocabularySet : vocab_sets.user_id
+T_internal_entity_UserList --> "0..*" T_internal_entity_AdminUser : Items
+T_internal_entity_UserSubscription "0..*" -[#788B83,dashed]-> "1" T_internal_entity_User : UserID
+T_internal_entity_UserSubscription ..> T_internal_entity_IAPPlatform : Platform type
+T_internal_entity_UserSubscription ..> T_internal_entity_SubscriptionStatus : Status type
+T_internal_entity_UserVideoList --> "0..*" T_internal_entity_UserVideo : Items
+T_internal_entity_UserVocabulary "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Caption : CaptionID
+T_internal_entity_UserVocabulary "0..*" -[#788B83,dashed]-> "1" T_internal_entity_VocabularySet : VocabSetID
+T_internal_entity_UserVocabulary --> "1" T_internal_entity_DictionaryEntry : Entry
+T_internal_entity_UserYouTubeVideoResult --> "1" T_internal_entity_Video : Video
+T_internal_entity_VerifyPurchaseInput ..> T_internal_entity_IAPPlatform : Platform type
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "0..*" T_internal_entity_DictionaryEntry : video_dictionary_entries
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "0..*" T_internal_entity_Topic : video_topics
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Channel : videos.channel_id
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : videos.language_id
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Level : videos.level_id + language_id
+T_internal_entity_Video --> "0..*" T_internal_entity_VideoTopic : Topics
+T_internal_entity_Video --> "1" T_internal_entity_VideoCaptionAvailability : CaptionAvailability
+T_internal_entity_Video --> "1" T_internal_entity_VideoChannel : Channel
+T_internal_entity_Video --> "1" T_internal_entity_VideoLanguage : Language
+T_internal_entity_Video --> "1" T_internal_entity_VideoLevel : Level
+T_internal_entity_VideoCaptionAvailability --> "0..*" T_internal_entity_VideoCaptionTranslationAvailability : Translations
+T_internal_entity_VideoCaptions --> "0..*" T_internal_entity_VideoCaptionItem : Items
+T_internal_entity_VideoLearningContent "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_VideoLearningContent "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_VideoLearningContent --> "0..*" T_internal_entity_DictionaryEntry : Vocabulary
+T_internal_entity_VideoLearningContent --> "0..*" T_internal_entity_LearningQuiz : Quizzes
+T_internal_entity_VideoList --> "0..*" T_internal_entity_Video : Items
+T_internal_entity_VideoSummary "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_VideoSummary "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_VocabularyLookupResult --> "1" T_internal_entity_DictionaryEntry : Entry
+T_internal_entity_VocabularyOverview --> "0..*" T_internal_entity_VocabularyCategorySummary : Categories
+T_internal_entity_VocabularySet "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : SourceLanguageID
+T_internal_entity_VocabularySet "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : TargetLanguageID
+T_internal_entity_WebhookEvent --> "1" T_internal_entity_StoreVerificationResult : Result
+note as scope_note
+VideoLanguage, VideoLevel, VideoChannel and VideoTopic are projections,
+not subclasses of the catalog entities.
+Some user / video relationships are represented only by SQL join tables;
+no additional Go class is invented for those tables.
+end note
+legend left
+  + exported (Go) / - unexported (Go)
+  --> field / injected dependency / embedding
+  ..|> implicit interface implementation
+  ..> parameter, result or named type
+  Dashed green arrow: ID / SQL association
+  Go embedding does not mean class inheritance.
+endlegend
+@enduml

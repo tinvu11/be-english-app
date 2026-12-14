@@ -1,0 +1,169 @@
+@startuml 04-vocabulary
+title Từ điển và từ vựng cá nhân
+' Nguồn: migrations/*.up.sql, theo thứ tự tên; không truy cập database đang chạy.
+' Migration cuối: 20260930000001_seed_default_languages.up.sql
+left to right direction
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam nodesep 50
+skinparam ranksep 80
+skinparam linetype polyline
+skinparam wrapWidth 350
+
+package "Tài khoản và hạn mức" #E8F0FE {
+  class "users" as users <<table>> {
+    {field} id : UUID <<PK>> [NOT NULL]
+    {field} username : VARCHAR(255) [NOT NULL]
+    {field} email : VARCHAR(255) <<UQ>> [NOT NULL]
+    {field} password_hash : VARCHAR(255) [NULL]
+    {field} created_at : TIMESTAMP [NOT NULL] = now()
+    {field} updated_at : TIMESTAMP [NOT NULL] = now()
+    {field} firebase_uid : VARCHAR(128) [NULL]
+    {field} role : VARCHAR(50) [NOT NULL] = 'user'
+    {field} avatar_url : TEXT [NULL]
+    {field} native_language_id : INT <<FK>> [NULL]
+    {field} target_language_id : INT <<FK>> [NULL]
+    {field} is_active : BOOLEAN [NOT NULL] = TRUE
+    {field} premium_until : TIMESTAMPTZ [NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (email)
+    {field} role: CHECK (role IN ('user', 'admin'))
+    -- Chỉ mục bổ sung --
+    {field} UNIQUE INDEX users_firebase_uid_key (firebase_uid) WHERE firebase_uid IS NOT NULL
+    {field} INDEX idx_users_native_language (native_language_id)
+    {field} INDEX idx_users_target_language (target_language_id)
+    {field} INDEX idx_users_username (username)
+  }
+}
+
+package "Danh mục và bản dịch" #E8F5E9 {
+  class "languages" as languages <<table>> {
+    {field} id : INT <<PK, IDENTITY>> [NOT NULL]
+    {field} code : VARCHAR(10) <<UQ>> [NOT NULL]
+    {field} name : VARCHAR(50) [NOT NULL]
+    {field} is_active : BOOLEAN [NOT NULL] = TRUE
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} flag_emoji : VARCHAR(16) [NOT NULL]
+    {field} is_learnable : BOOLEAN [NOT NULL] = FALSE
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (code)
+  }
+}
+
+package "Video và nội dung học" #FFF3E0 {
+  class "video_captions" as video_captions <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} sentence_order : INT [NOT NULL]
+    {field} start_time_ms : BIGINT [NOT NULL]
+    {field} end_time_ms : BIGINT [NOT NULL]
+    {field} content : TEXT [NOT NULL]
+    {field} pinyin_or_furigana : TEXT [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_video_sentence_order: UNIQUE (video_id, sentence_order)
+    {field} uq_video_captions_id_video: UNIQUE (id, video_id)
+    {field} sentence_order: CHECK (sentence_order >= 0)
+    {field} start_time_ms: CHECK (start_time_ms >= 0)
+    {field} content: CHECK (length(trim(content)) > 0)
+    {field} chk_caption_time: CHECK (end_time_ms >= start_time_ms)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_video_captions_video_order (video_id, sentence_order)
+  }
+}
+
+package "Từ điển và từ vựng" #F3E5F5 {
+  class "dictionary" as dictionary <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} word : VARCHAR(150) [NOT NULL]
+    {field} source_language_id : INT <<FK>> [NULL]
+    {field} target_language_id : INT <<FK>> [NULL]
+    {field} phonetic_or_pinyin : VARCHAR(150) [NULL]
+    {field} part_of_speech : VARCHAR(50) [NULL]
+    {field} meaning : TEXT [NOT NULL]
+    {field} example_1_sentence : TEXT [NULL]
+    {field} example_1_translation : TEXT [NULL]
+    {field} example_2_sentence : TEXT [NULL]
+    {field} example_2_translation : TEXT [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} audio_url : TEXT [NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_dictionary_word_lang: UNIQUE NULLS NOT DISTINCT (word, source_language_id, target_language_id)
+    {field} word: CHECK (length(trim(word)) > 0)
+    {field} meaning: CHECK (length(trim(meaning)) > 0)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_dictionary_search (word, source_language_id, target_language_id)
+  }
+  class "vocab_sets" as vocab_sets <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} title : VARCHAR(255) [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} updated_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} source_language_id : INT <<FK>> [NULL]
+    {field} target_language_id : INT <<FK>> [NULL]
+    {field} color_hex : VARCHAR(7) [NOT NULL] = '#3B82F6'
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_vocab_sets_id_user: UNIQUE (id, user_id)
+    {field} title: CHECK (length(trim(title)) > 0)
+    {field} chk_vocab_sets_different_languages: CHECK (source_language_id <> target_language_id)
+    {field} chk_vocab_sets_color_hex: CHECK (color_hex ~ '^#[0-9A-F]{6}$')
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_vocab_sets_user_created (user_id, created_at DESC)
+    {field} INDEX idx_vocab_sets_user_languages_created (user_id, source_language_id, target_language_id, created_at DESC)
+  }
+  class "user_vocabularies" as user_vocabularies <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} vocab_set_id : BIGINT <<FK>> [NOT NULL]
+    {field} is_learned : BOOLEAN [NOT NULL] = FALSE
+    {field} learned_at : TIMESTAMPTZ [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} updated_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} dictionary_id : BIGINT <<FK>> [NOT NULL]
+    {field} caption_id : BIGINT <<FK>> [NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_user_vocab_set_dict: UNIQUE NULLS NOT DISTINCT (user_id, vocab_set_id, dictionary_id)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_user_vocabularies_user_created (user_id, created_at DESC)
+    {field} INDEX idx_user_vocabularies_set_learned_created (vocab_set_id, is_learned, created_at DESC)
+  }
+}
+
+languages "0..1" <-- "0..*" users : native_language_id -> (id)\nON DELETE RESTRICT
+languages "0..1" <-- "0..*" users : target_language_id -> (id)\nON DELETE RESTRICT
+languages "0..1" <-- "0..*" dictionary : source_language_id -> (id)\nON DELETE RESTRICT
+languages "0..1" <-- "0..*" dictionary : target_language_id -> (id)\nON DELETE RESTRICT
+users "1" <-- "0..*" vocab_sets : user_id -> (id)\nON DELETE CASCADE
+languages "0..1" <-- "0..*" vocab_sets : source_language_id -> (id)\nON DELETE RESTRICT
+languages "0..1" <-- "0..*" vocab_sets : target_language_id -> (id)\nON DELETE RESTRICT
+users "1" <-- "0..*" user_vocabularies : user_id -> (id)\nON DELETE CASCADE
+video_captions "0..1" <-- "0..*" user_vocabularies : caption_id -> (id)\nON DELETE SET NULL
+vocab_sets "1" <-- "0..*" user_vocabularies : vocab_set_id, user_id -> (id, user_id)\nON DELETE CASCADE
+dictionary "1" <-- "0..*" user_vocabularies : dictionary_id -> (id)\nON DELETE CASCADE
+
+legend left
+  Một class tương ứng một bảng PostgreSQL.
+  PK: khóa chính; FK: khóa ngoại; UQ: duy nhất.
+  IDENTITY: GENERATED ALWAYS AS IDENTITY.
+  [NULL] / [NOT NULL]: khả năng nhận giá trị NULL.
+  Mỗi mũi tên là một FK thực tế, kể cả FK ghép.
+  1 / 0..1: số bản ghi cha cho mỗi bản ghi con.
+  0..*: số bản ghi con cho mỗi bản ghi cha.
+  ON DELETE là hành vi xóa ở database.
+  NO ACTION là mặc định khi SQL không ghi ON DELETE.
+  UNIQUE NULLS NOT DISTINCT: NULL được coi là bằng nhau.
+  Phần chỉ mục bổ sung không lặp lại index tự sinh bởi PK/UQ.
+endlegend
+@enduml

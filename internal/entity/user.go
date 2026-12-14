@@ -24,14 +24,39 @@ type User struct {
 } // @name entity.User
 
 type UserFilter struct {
-	Search   string
-	Role     string
-	IsActive *bool
-	Limit    int
-	Offset   int
+	Search    string
+	Role      string
+	IsActive  *bool
+	IsPremium *bool
+	Limit     int
+	Offset    int
 }
 
 type UserList struct {
-	Items []User `json:"items"`
-	Total int    `json:"total" example:"100"`
+	Items []AdminUser `json:"items"`
+	Total int         `json:"total" example:"100"`
 } // @name entity.UserList
+
+// AdminUser adds store entitlement information to the administrator user list.
+type AdminUser struct {
+	User
+	IAP AdminUserIAP `json:"iap"`
+} // @name entity.AdminUser
+
+type AdminUserIAP struct {
+	IsPremium    bool               `json:"isPremium"`
+	PremiumUntil *time.Time         `json:"premiumUntil,omitempty"`
+	Subscription *AdminSubscription `json:"subscription"`
+} // @name entity.AdminUserIAP
+
+// AdminSubscription intentionally excludes store purchase tokens and receipts.
+type AdminSubscription struct {
+	ID        int64              `json:"id"`
+	Platform  IAPPlatform        `json:"platform"`
+	ProductID string             `json:"productId"`
+	Status    SubscriptionStatus `json:"status"`
+	StartsAt  time.Time          `json:"startsAt"`
+	ExpiresAt time.Time          `json:"expiresAt"`
+	AutoRenew bool               `json:"autoRenew"`
+	UpdatedAt time.Time          `json:"updatedAt"`
+} // @name entity.AdminSubscription

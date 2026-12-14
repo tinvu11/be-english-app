@@ -88,8 +88,12 @@ linter-dotenv: ### check by dotenv linter
 .PHONY: linter-dotenv
 
 test: ### run test
-	go test -v -race -covermode atomic -coverprofile=coverage.txt ./internal/... ./pkg/...
+	go test -v -race -covermode atomic -coverprofile=coverage.txt ./cmd/... ./internal/... ./pkg/...
 .PHONY: test
+
+ai-benchmark: ### Benchmark AI gateways (real API calls; configure .env first)
+	go run ./cmd/ai-benchmark $(AI_BENCHMARK_ARGS)
+.PHONY: ai-benchmark
 
 integration-test: ### run integration-test
 	go clean -testcache && go test -v ./integration-test/...

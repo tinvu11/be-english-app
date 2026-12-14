@@ -1,0 +1,1059 @@
+@startuml 09-persistence
+' Generated from Go AST; reviewed against internal/app/app.go and SQL migrations.
+title Repository contracts, PostgreSQL adapters va transaction
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype polyline
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classFontSize 13
+skinparam nodesep 35
+skinparam ranksep 55
+hide circle
+package "internal/entity" as P_internal_entity #E7F3E8 {
+  class "AdminSubscription" as T_internal_entity_AdminSubscription <<entity>> {
+  {field} + ID : int64
+  {field} + Platform : IAPPlatform
+  {field} + ProductID : string
+  {field} + Status : SubscriptionStatus
+  {field} + StartsAt : time.Time
+  {field} + ExpiresAt : time.Time
+  {field} + AutoRenew : bool
+  {field} + UpdatedAt : time.Time
+  }
+  class "AdminUser" as T_internal_entity_AdminUser <<entity>> {
+  {field} + <<embed>> : User
+  {field} + IAP : AdminUserIAP
+  }
+  class "AdminUserIAP" as T_internal_entity_AdminUserIAP <<entity>> {
+  {field} + IsPremium : bool
+  {field} + PremiumUntil : *time.Time
+  {field} + Subscription : *AdminSubscription
+  }
+  class "Caption" as T_internal_entity_Caption <<entity>> {
+  {field} + ID : int64
+  {field} + VideoID : int64
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Content : string
+  {field} + PinyinOrFurigana : string
+  {field} + Translations : []CaptionTranslation
+  {field} + CreatedAt : time.Time
+  }
+  class "CaptionFilter" as T_internal_entity_CaptionFilter <<entity>> {
+  {field} + Limit : int
+  {field} + Offset : int
+  }
+  class "CaptionInput" as T_internal_entity_CaptionInput <<entity>> {
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Content : string
+  {field} + PinyinOrFurigana : string
+  {field} + Translations : []CaptionTranslationInput
+  }
+  class "CaptionList" as T_internal_entity_CaptionList <<entity>> {
+  {field} + Items : []Caption
+  {field} + Total : int
+  }
+  class "CaptionTranslation" as T_internal_entity_CaptionTranslation <<entity>> {
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + LanguageName : string
+  {field} + Text : string
+  }
+  class "CaptionTranslationInput" as T_internal_entity_CaptionTranslationInput <<entity>> {
+  {field} + LanguageID : int
+  {field} + Text : string
+  }
+  class "CaptionTranslationUpsert" as T_internal_entity_CaptionTranslationUpsert <<entity>> {
+  {field} + CaptionID : int64
+  {field} + Text : string
+  }
+  class "Channel" as T_internal_entity_Channel <<entity>> {
+  {field} + ID : int
+  {field} + ChannelYouTubeID : string
+  {field} + ChannelName : string
+  {field} + AvatarURL : string
+  {field} + IsActive : bool
+  {field} + CreatedAt : time.Time
+  }
+  class "Dashboard" as T_internal_entity_Dashboard <<entity>> {
+  {field} + GeneratedAt : time.Time
+  {field} + Days : int
+  {field} + Totals : DashboardTotals
+  {field} + Period : DashboardPeriod
+  {field} + VideoStatus : DashboardVideoStatus
+  {field} + Daily : []DashboardDay
+  {field} + RecentVideos : []DashboardVideo
+  }
+  class "DashboardDay" as T_internal_entity_DashboardDay <<entity>> {
+  {field} + Date : string
+  {field} + NewUsers : int
+  {field} + NewVideos : int
+  }
+  class "DashboardPeriod" as T_internal_entity_DashboardPeriod <<entity>> {
+  {field} + NewUsers : int
+  {field} + NewVideos : int
+  {field} + ActiveLearners : int
+  }
+  class "DashboardTotals" as T_internal_entity_DashboardTotals <<entity>> {
+  {field} + Users : int
+  {field} + ActiveUsers : int
+  {field} + Videos : int
+  {field} + UserImportedVideos : int
+  {field} + Channels : int
+  {field} + ActiveChannels : int
+  {field} + Captions : int
+  {field} + VideosWithoutCaptions : int
+  {field} + Languages : int
+  {field} + Topics : int
+  {field} + Levels : int
+  }
+  class "DashboardVideo" as T_internal_entity_DashboardVideo <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + ThumbnailURL : string
+  {field} + Status : string
+  {field} + ChannelName : string
+  {field} + LanguageCode : string
+  {field} + CaptionCount : int
+  {field} + CreatedAt : time.Time
+  }
+  class "DashboardVideoStatus" as T_internal_entity_DashboardVideoStatus <<entity>> {
+  {field} + Published : int
+  {field} + Draft : int
+  {field} + Archived : int
+  }
+  class "DictationProgress" as T_internal_entity_DictationProgress <<entity>> {
+  {field} + VideoID : int64
+  {field} + CaptionID : int64
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Content : string
+  {field} + CompletedAt : time.Time
+  }
+  class "DictationProgressList" as T_internal_entity_DictationProgressList <<entity>> {
+  {field} + Items : []DictationProgress
+  {field} + Total : int
+  }
+  class "DictionaryEntry" as T_internal_entity_DictionaryEntry <<entity>> {
+  {field} + ID : int64
+  {field} + Word : string
+  {field} + SourceLanguageID : int
+  {field} + TargetLanguageID : int
+  {field} + PhoneticOrPinyin : string
+  {field} + PartOfSpeech : string
+  {field} + AudioURL : string
+  {field} + Meaning : string
+  {field} + Example1Sentence : string
+  {field} + Example1Translation : string
+  {field} + Example2Sentence : string
+  {field} + Example2Translation : string
+  {field} + CreatedAt : time.Time
+  }
+  class "DictionaryInput" as T_internal_entity_DictionaryInput <<entity>> {
+  {field} + Word : string
+  {field} + SourceLanguageID : int
+  {field} + TargetLanguageID : int
+  {field} + PhoneticOrPinyin : string
+  {field} + PartOfSpeech : string
+  {field} + AudioURL : string
+  {field} + Meaning : string
+  {field} + Example1Sentence : string
+  {field} + Example1Translation : string
+  {field} + Example2Sentence : string
+  {field} + Example2Translation : string
+  }
+  class "FeatureKey" as T_internal_entity_FeatureKey <<Go type>> {
+  {static} {field} + FeatureYouTubeImport = "youtube_import"
+  {static} {field} + FeatureShadowingAssessment = "shadowing_assessment"
+  {field} underlying : string
+  --
+  {method} + Valid() bool
+  }
+  class "GeneratedQuiz" as T_internal_entity_GeneratedQuiz <<entity>> {
+  {field} + Question : string
+  {field} + Options : []string
+  {field} + CorrectOption : int
+  {field} + Explanation : string
+  }
+  class "IAPPlatform" as T_internal_entity_IAPPlatform <<Go type>> {
+  {static} {field} + PlatformIOS = "ios"
+  {static} {field} + PlatformAndroid = "android"
+  {field} underlying : string
+  --
+  {method} + Valid() bool
+  }
+  class "IAPReceipt" as T_internal_entity_IAPReceipt <<entity>> {
+  {field} + ID : int64
+  {field} + UserID : string
+  {field} + Platform : IAPPlatform
+  {field} + ProductID : string
+  {field} + TransactionID : string
+  {field} + OriginalTransactionID : string
+  {field} + PurchaseTime : time.Time
+  {field} + ExpiresTime : time.Time
+  {field} + RawPayload : json.RawMessage
+  {field} + CreatedAt : time.Time
+  }
+  class "Language" as T_internal_entity_Language <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + Name : string
+  {field} + FlagEmoji : string
+  {field} + IsLearnable : bool
+  {field} + IsActive : bool
+  {field} + CreatedAt : time.Time
+  }
+  class "LearningQuiz" as T_internal_entity_LearningQuiz <<entity>> {
+  {field} + ID : int64
+  {field} + Order : int
+  {field} + Question : string
+  {field} + Options : []LearningQuizOption
+  {field} + CorrectOption : int
+  {field} + Explanation : string
+  }
+  class "LearningQuizOption" as T_internal_entity_LearningQuizOption <<entity>> {
+  {field} + Order : int
+  {field} + Content : string
+  }
+  class "Level" as T_internal_entity_Level <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + LanguageID : int
+  {field} + CreatedAt : time.Time
+  {field} + Translations : []LevelTranslation
+  }
+  class "LevelTranslation" as T_internal_entity_LevelTranslation <<entity>> {
+  {field} + LanguageID : int
+  {field} + Name : string
+  }
+  class "PronunciationAssessment" as T_internal_entity_PronunciationAssessment <<entity>> {
+  {field} + Provider : string
+  {field} + AccuracyScore : float64
+  {field} + FluencyScore : float64
+  {field} + CompletenessScore : float64
+  {field} + PronunciationScore : float64
+  {field} + ProsodyScore : *float64
+  {field} + DurationMS : int64
+  {field} + Words : []ShadowingWordResult
+  {field} + ProviderResponse : json.RawMessage
+  }
+  class "ShadowingAttempt" as T_internal_entity_ShadowingAttempt <<entity>> {
+  {field} + ID : int64
+  {field} + VideoID : int64
+  {field} + CaptionID : int64
+  {field} + Provider : string
+  {field} + Locale : string
+  {field} + ReferenceText : string
+  {field} + AccuracyScore : float64
+  {field} + FluencyScore : float64
+  {field} + CompletenessScore : float64
+  {field} + PronunciationScore : float64
+  {field} + ProsodyScore : *float64
+  {field} + DurationMS : int64
+  {field} + Passed : bool
+  {field} + Words : []ShadowingWordResult
+  {field} + CreatedAt : time.Time
+  {field} + ProviderResponse : json.RawMessage
+  }
+  class "ShadowingAttemptList" as T_internal_entity_ShadowingAttemptList <<entity>> {
+  {field} + Items : []ShadowingAttempt
+  {field} + Total : int
+  }
+  class "ShadowingPrompt" as T_internal_entity_ShadowingPrompt <<entity>> {
+  {field} + VideoID : int64
+  {field} + CaptionID : int64
+  {field} + ReferenceText : string
+  {field} + LanguageCode : string
+  }
+  class "ShadowingWordResult" as T_internal_entity_ShadowingWordResult <<entity>> {
+  {field} + Order : int
+  {field} + Word : string
+  {field} + AccuracyScore : float64
+  {field} + ErrorType : string
+  {field} + Phonemes : json.RawMessage
+  }
+  class "SubscriptionStatus" as T_internal_entity_SubscriptionStatus <<Go type>> {
+  {static} {field} + SubscriptionActive = "active"
+  {static} {field} + SubscriptionExpired = "expired"
+  {static} {field} + SubscriptionInGracePeriod = "in_grace_period"
+  {static} {field} + SubscriptionCancelled = "cancelled"
+  {field} underlying : string
+  --
+  {method} + Entitled() bool
+  }
+  class "Topic" as T_internal_entity_Topic <<entity>> {
+  {field} + ID : int
+  {field} + Slug : string
+  {field} + IconURL : string
+  {field} + IsActive : bool
+  {field} + CreatedAt : time.Time
+  {field} + Translations : []TopicTranslation
+  }
+  class "TopicTranslation" as T_internal_entity_TopicTranslation <<entity>> {
+  {field} + LanguageID : int
+  {field} + Name : string
+  }
+  class "UnlearnedVocabularyFilter" as T_internal_entity_UnlearnedVocabularyFilter <<entity>> {
+  {field} + VocabSetID : *int64
+  {field} + Limit : *int
+  }
+  class "User" as T_internal_entity_User <<entity>> {
+  {field} + ID : string
+  {field} + FirebaseUID : string
+  {field} + Username : string
+  {field} + Email : string
+  {field} + Role : string
+  {field} + AvatarURL : string
+  {field} + NativeLanguageID : *int
+  {field} + TargetLanguageID : *int
+  {field} + IsActive : bool
+  {field} + PremiumUntil : *time.Time
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "UserFilter" as T_internal_entity_UserFilter <<entity>> {
+  {field} + Search : string
+  {field} + Role : string
+  {field} + IsActive : *bool
+  {field} + IsPremium : *bool
+  {field} + Limit : int
+  {field} + Offset : int
+  }
+  class "UserList" as T_internal_entity_UserList <<entity>> {
+  {field} + Items : []AdminUser
+  {field} + Total : int
+  }
+  class "UserSubscription" as T_internal_entity_UserSubscription <<entity>> {
+  {field} + ID : int64
+  {field} + UserID : string
+  {field} + Platform : IAPPlatform
+  {field} + ProductID : string
+  {field} + OriginalTransactionID : string
+  {field} + Status : SubscriptionStatus
+  {field} + StartsAt : time.Time
+  {field} + ExpiresAt : time.Time
+  {field} + AutoRenew : bool
+  {field} + LastEventAt : time.Time
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  {field} + AllowTransfer : bool
+  }
+  class "UserVideo" as T_internal_entity_UserVideo <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + YouTubeID : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + LevelCode : string
+  {field} + LastPositionSeconds : int
+  {field} + LastWatchedAt : time.Time
+  {field} + SavedAt : time.Time
+  }
+  class "UserVideoList" as T_internal_entity_UserVideoList <<entity>> {
+  {field} + Items : []UserVideo
+  {field} + Total : int
+  }
+  class "UserVocabulary" as T_internal_entity_UserVocabulary <<entity>> {
+  {field} + ID : int64
+  {field} + VocabSetID : int64
+  {field} + CaptionID : *int64
+  {field} + Entry : DictionaryEntry
+  {field} + IsLearned : bool
+  {field} + LearnedAt : *time.Time
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "UserVocabularyFilter" as T_internal_entity_UserVocabularyFilter <<entity>> {
+  {field} + VocabSetID : *int64
+  {field} + Search : string
+  }
+  class "UserVocabularyInput" as T_internal_entity_UserVocabularyInput <<entity>> {
+  {field} + DictionaryID : int64
+  {field} + VocabSetID : int64
+  {field} + CaptionID : *int64
+  }
+  class "UserVocabularyUpdate" as T_internal_entity_UserVocabularyUpdate <<entity>> {
+  {field} + VocabSetID : int64
+  {field} + CaptionID : *int64
+  {field} + IsLearned : bool
+  }
+  class "Video" as T_internal_entity_Video <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + YouTubeID : string
+  {field} + VideoURL : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + Status : string
+  {field} + Language : VideoLanguage
+  {field} + Level : VideoLevel
+  {field} + Channel : VideoChannel
+  {field} + Topics : []VideoTopic
+  {field} + CaptionAvailability : VideoCaptionAvailability
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "VideoCaptionAvailability" as T_internal_entity_VideoCaptionAvailability <<entity>> {
+  {field} + CaptionCount : int
+  {field} + HasOriginal : bool
+  {field} + Translations : []VideoCaptionTranslationAvailability
+  }
+  class "VideoCaptionTranslationAvailability" as T_internal_entity_VideoCaptionTranslationAvailability <<entity>> {
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + LanguageName : string
+  {field} + TranslatedCaptionCount : int
+  {field} + IsComplete : bool
+  }
+  class "VideoChannel" as T_internal_entity_VideoChannel <<entity>> {
+  {field} + ID : int
+  {field} + ChannelYouTubeID : string
+  {field} + Name : string
+  {field} + AvatarURL : string
+  }
+  class "VideoFilter" as T_internal_entity_VideoFilter <<entity>> {
+  {field} + LanguageID : *int
+  {field} + LevelID : *int
+  {field} + ChannelID : *int
+  {field} + TopicID : *int
+  {field} + Status : string
+  {field} + Search : string
+  {field} + OnlyActiveChannels : bool
+  {field} + OnlyLearnableLanguages : bool
+  {field} + PerChannelLimit : int
+  {field} + Limit : int
+  {field} + Offset : int
+  }
+  class "VideoInput" as T_internal_entity_VideoInput <<entity>> {
+  {field} + Title : string
+  {field} + YouTubeID : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + Status : string
+  {field} + LanguageID : int
+  {field} + LevelID : int
+  {field} + ChannelID : int
+  {field} + TopicIDs : []int
+  }
+  class "VideoLanguage" as T_internal_entity_VideoLanguage <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + Name : string
+  {field} + FlagEmoji : string
+  }
+  class "VideoLevel" as T_internal_entity_VideoLevel <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + Name : string
+  }
+  class "VideoList" as T_internal_entity_VideoList <<entity>> {
+  {field} + Items : []Video
+  {field} + Total : int
+  }
+  class "VideoState" as T_internal_entity_VideoState <<entity>> {
+  {field} + Watched : bool
+  {field} + Saved : bool
+  {field} + LastPositionSeconds : int
+  }
+  class "VideoSummary" as T_internal_entity_VideoSummary <<entity>> {
+  {field} + VideoID : int64
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + Content : string
+  {field} + CreatedAt : time.Time
+  }
+  class "VideoTopic" as T_internal_entity_VideoTopic <<entity>> {
+  {field} + ID : int
+  {field} + Slug : string
+  {field} + Name : string
+  {field} + IconURL : string
+  }
+  class "VocabularyCategorySummary" as T_internal_entity_VocabularyCategorySummary <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + ColorHex : string
+  {field} + TotalWords : int
+  {field} + LearnedWords : int
+  {field} + UnlearnedWords : int
+  }
+  class "VocabularyLanguages" as T_internal_entity_VocabularyLanguages <<entity>> {
+  {field} + SourceLanguageID : int
+  {field} + TargetLanguageID : int
+  }
+  class "VocabularyOverview" as T_internal_entity_VocabularyOverview <<entity>> {
+  {field} + TotalWords : int
+  {field} + LearnedWords : int
+  {field} + UnlearnedWords : int
+  {field} + Categories : []VocabularyCategorySummary
+  }
+  class "VocabularySet" as T_internal_entity_VocabularySet <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + ColorHex : string
+  {field} + SourceLanguageID : int
+  {field} + TargetLanguageID : int
+  {field} + WordCount : int
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "YouTubeVideoPreview" as T_internal_entity_YouTubeVideoPreview <<entity>> {
+  {field} + YouTubeID : string
+  {field} + Title : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + ChannelYouTubeID : string
+  {field} + ChannelName : string
+  }
+}
+package "internal/repo" as P_internal_repo #F5E7F6 {
+  interface "AdminUserRepo" as T_internal_repo_AdminUserRepo {
+  {method} + ListUsers(ctx context.Context, filter entity.UserFilter) (entity.UserList, error)
+  {method} + SetUserActive(ctx context.Context, id string, isActive bool) (entity.User, error)
+  {method} + SetUserRole(ctx context.Context, id, role string) (entity.User, error)
+  }
+  interface "CaptionRepo" as T_internal_repo_CaptionRepo {
+  {method} + ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+  {method} + CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + ImportCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ImportCaptionsIfEmpty(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ReplaceCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + UpdateCaption(ctx context.Context, videoID, captionID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + DeleteCaption(ctx context.Context, videoID, captionID int64) error
+  {method} + ListCaptionsForTranslation(ctx context.Context, videoID int64, targetLanguageID int, missingOnly bool) ([]entity.Caption, int, error)
+  {method} + UpsertTranslations(ctx context.Context, videoID int64, languageID int, items []entity.CaptionTranslationUpsert) error
+  }
+  interface "ChannelRepo" as T_internal_repo_ChannelRepo {
+  {method} + ListChannels(ctx context.Context) ([]entity.Channel, error)
+  {method} + CreateChannel(ctx context.Context, channel *entity.Channel) error
+  {method} + UpdateChannel(ctx context.Context, channel *entity.Channel) error
+  {method} + DeleteChannel(ctx context.Context, id int) error
+  }
+  interface "DashboardRepo" as T_internal_repo_DashboardRepo {
+  {method} + GetDashboard(ctx context.Context, days int) (entity.Dashboard, error)
+  }
+  interface "DictionaryRepo" as T_internal_repo_DictionaryRepo {
+  {method} + FindDictionaryEntry(ctx context.Context, word string, sourceLanguageID, targetLanguageID int) (entity.DictionaryEntry, error)
+  {method} + UpsertDictionaryEntry(ctx context.Context, input entity.DictionaryInput) (entity.DictionaryEntry, bool, error)
+  {method} + GetVocabularyOverview(ctx context.Context, userID string, languages entity.VocabularyLanguages) (entity.VocabularyOverview, error)
+  {method} + CreateVocabularySet(ctx context.Context, userID, title, colorHex string, languages entity.VocabularyLanguages) (entity.VocabularySet, error)
+  {method} + ListVocabularySets(ctx context.Context, userID string, languages entity.VocabularyLanguages) ([]entity.VocabularySet, error)
+  {method} + UpdateVocabularySet(ctx context.Context, userID string, id int64, title, colorHex string, languages entity.VocabularyLanguages) (entity.VocabularySet, error)
+  {method} + DeleteVocabularySet(ctx context.Context, userID string, id int64, languages entity.VocabularyLanguages) error
+  {method} + CreateUserVocabulary(ctx context.Context, userID string, input entity.UserVocabularyInput, languages entity.VocabularyLanguages) (entity.UserVocabulary, error)
+  {method} + ListUserVocabularies(ctx context.Context, userID string, filter entity.UserVocabularyFilter, languages entity.VocabularyLanguages) ([]entity.UserVocabulary, error)
+  {method} + ListUnlearnedVocabularies(ctx context.Context, userID string, filter entity.UnlearnedVocabularyFilter, languages entity.VocabularyLanguages) ([]entity.UserVocabulary, error)
+  {method} + UpdateUserVocabulary(ctx context.Context, userID string, id int64, input entity.UserVocabularyUpdate, languages entity.VocabularyLanguages) (entity.UserVocabulary, error)
+  {method} + DeleteUserVocabulary(ctx context.Context, userID string, id int64, languages entity.VocabularyLanguages) error
+  }
+  interface "LanguageRepo" as T_internal_repo_LanguageRepo {
+  {method} + ListLanguages(ctx context.Context) ([]entity.Language, error)
+  {method} + CreateLanguage(ctx context.Context, language *entity.Language) error
+  {method} + UpdateLanguage(ctx context.Context, language *entity.Language) error
+  {method} + GetLanguage(ctx context.Context, id int) (entity.Language, error)
+  {method} + GetLanguageByCode(ctx context.Context, code string) (entity.Language, error)
+  }
+  interface "LearningContentRepo" as T_internal_repo_LearningContentRepo {
+  {method} + GetQuizzes(ctx context.Context, videoID int64) ([]entity.LearningQuiz, error)
+  {method} + SaveQuizzesIfAbsent(ctx context.Context, videoID int64, quizzes []entity.GeneratedQuiz) error
+  {method} + GetLocalizedLearningContent(ctx context.Context, videoID int64, languageID int) (entity.VideoSummary, []entity.DictionaryEntry, error)
+  {method} + SaveLocalizedLearningContentIfAbsent(ctx context.Context, summary entity.VideoSummary, dictionaryIDs []int64) error
+  }
+  interface "LevelRepo" as T_internal_repo_LevelRepo {
+  {method} + ListLevels(ctx context.Context, languageID *int) ([]entity.Level, error)
+  {method} + CreateLevel(ctx context.Context, level *entity.Level) error
+  {method} + UpdateLevel(ctx context.Context, level *entity.Level) error
+  {method} + DeleteLevel(ctx context.Context, id int) error
+  }
+  interface "QuotaRepo" as T_internal_repo_QuotaRepo {
+  {method} + Consume(ctx context.Context, userID string, feature entity.FeatureKey, windowStart time.Time, limit int) (int, bool, error)
+  }
+  interface "ShadowingRepo" as T_internal_repo_ShadowingRepo {
+  {method} + GetPrompt(ctx context.Context, videoID, captionID int64) (entity.ShadowingPrompt, error)
+  {method} + SaveAttempt(ctx context.Context, userID string, prompt entity.ShadowingPrompt, assessment entity.PronunciationAssessment) (entity.ShadowingAttempt, error)
+  {method} + ListAttempts(ctx context.Context, userID string, videoID, captionID int64) (entity.ShadowingAttemptList, error)
+  }
+  interface "TopicRepo" as T_internal_repo_TopicRepo {
+  {method} + ListTopics(ctx context.Context) ([]entity.Topic, error)
+  {method} + CreateTopic(ctx context.Context, topic *entity.Topic) error
+  {method} + UpdateTopic(ctx context.Context, topic *entity.Topic) error
+  {method} + SetTopicActive(ctx context.Context, id int, isActive bool) (entity.Topic, error)
+  {method} + DeleteTopic(ctx context.Context, id int) error
+  }
+  interface "UserRepo" as T_internal_repo_UserRepo {
+  {method} + Store(ctx context.Context, user *entity.User) error
+  {method} + GetByID(ctx context.Context, id string) (entity.User, error)
+  {method} + GetByEmail(ctx context.Context, email string) (entity.User, error)
+  {method} + GetByFirebaseUID(ctx context.Context, firebaseUID string) (entity.User, error)
+  {method} + UpdateFirebaseProfile(ctx context.Context, id, username, avatarURL string) error
+  {method} + UpdateLanguages(ctx context.Context, id string, nativeLanguageID, targetLanguageID int) error
+  {method} + ListWatchHistory(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + GetWatchHistory(ctx context.Context, userID string, videoID int64) (entity.UserVideo, bool, error)
+  {method} + GetVideoState(ctx context.Context, userID string, videoID int64) (entity.VideoState, error)
+  {method} + ListWatchLater(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + UpsertWatchHistory(ctx context.Context, userID string, videoID int64, lastPositionSeconds int) error
+  {method} + RemoveWatchHistory(ctx context.Context, userID string, videoID int64) error
+  {method} + SaveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + RemoveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + CompleteDictation(ctx context.Context, userID string, videoID, captionID int64) (entity.DictationProgress, error)
+  {method} + ListCompletedDictations(ctx context.Context, userID string, videoID int64) (entity.DictationProgressList, error)
+  }
+  interface "VideoRepo" as T_internal_repo_VideoRepo {
+  {method} + ListVideos(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} + GetVideo(ctx context.Context, id int64) (entity.Video, error)
+  {method} + UpsertUserVideo(ctx context.Context, userID string, preview entity.YouTubeVideoPreview, languageID int) (entity.Video, bool, error)
+  {method} + ListUserVideos(ctx context.Context, userID string, limit, offset int) (entity.VideoList, error)
+  {method} + RemoveUserVideo(ctx context.Context, userID string, videoID int64) error
+  {method} + CreateVideo(ctx context.Context, input entity.VideoInput) (entity.Video, error)
+  {method} + UpdateVideo(ctx context.Context, id int64, input entity.VideoInput) (entity.Video, error)
+  {method} + SetVideoStatus(ctx context.Context, id int64, expectedStatus, nextStatus string) (entity.Video, error)
+  {method} + DeleteVideo(ctx context.Context, id int64) error
+  {method} + UpdateVideoLanguage(ctx context.Context, id int64, languageID int) error
+  }
+}
+package "internal/repo/persistent/adminuser" as P_internal_repo_persistent_adminuser #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_adminuser_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + ListUsers(ctx context.Context, filter entity.UserFilter) (entity.UserList, error)
+  {method} + SetUserActive(ctx context.Context, id string, isActive bool) (entity.User, error)
+  {method} + SetUserRole(ctx context.Context, id, role string) (entity.User, error)
+  {method} - updateUser(ctx context.Context, query string, args ...any) (entity.User, error)
+  }
+}
+package "internal/repo/persistent/caption" as P_internal_repo_persistent_caption #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_caption_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+  {method} + CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + ImportCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ImportCaptionsIfEmpty(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ReplaceCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} - storeCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput, replace, failIfExists bool) ([]entity.Caption, error)
+  {method} + UpdateCaption(ctx context.Context, videoID, captionID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + DeleteCaption(ctx context.Context, videoID, captionID int64) error
+  {method} + ListCaptionsForTranslation(ctx context.Context, videoID int64, targetLanguageID int, missingOnly bool) ([]entity.Caption, int, error)
+  {method} + UpsertTranslations(ctx context.Context, videoID int64, languageID int, items []entity.CaptionTranslationUpsert) error
+  {method} - getCaption(ctx context.Context, videoID, captionID int64) (entity.Caption, error)
+  {method} - ensureVideo(ctx context.Context, videoID int64) error
+  }
+  interface "scanner" as T_internal_repo_persistent_caption_scanner {
+  {method} + Scan(...any) error
+  }
+}
+package "internal/repo/persistent/channel" as P_internal_repo_persistent_channel #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_channel_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + ListChannels(ctx context.Context) ([]entity.Channel, error)
+  {method} + CreateChannel(ctx context.Context, channel *entity.Channel) error
+  {method} + UpdateChannel(ctx context.Context, channel *entity.Channel) error
+  {method} + DeleteChannel(ctx context.Context, id int) error
+  }
+}
+package "internal/repo/persistent/dashboard" as P_internal_repo_persistent_dashboard #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_dashboard_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + GetDashboard(ctx context.Context, days int) (entity.Dashboard, error)
+  }
+}
+package "internal/repo/persistent/dictionary" as P_internal_repo_persistent_dictionary #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_dictionary_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + FindDictionaryEntry(ctx context.Context, word string, sourceLanguageID, targetLanguageID int) (entity.DictionaryEntry, error)
+  {method} + UpsertDictionaryEntry(ctx context.Context, input entity.DictionaryInput) (entity.DictionaryEntry, bool, error)
+  {method} + GetVocabularyOverview(ctx context.Context, userID string, languages entity.VocabularyLanguages) (entity.VocabularyOverview, error)
+  {method} + CreateVocabularySet(ctx context.Context, userID, title, colorHex string, languages entity.VocabularyLanguages) (entity.VocabularySet, error)
+  {method} + ListVocabularySets(ctx context.Context, userID string, languages entity.VocabularyLanguages) ([]entity.VocabularySet, error)
+  {method} + UpdateVocabularySet(ctx context.Context, userID string, id int64, title, colorHex string, languages entity.VocabularyLanguages) (entity.VocabularySet, error)
+  {method} + DeleteVocabularySet(ctx context.Context, userID string, id int64, languages entity.VocabularyLanguages) error
+  {method} + CreateUserVocabulary(ctx context.Context, userID string, input entity.UserVocabularyInput, languages entity.VocabularyLanguages) (entity.UserVocabulary, error)
+  {method} + ListUserVocabularies(ctx context.Context, userID string, filter entity.UserVocabularyFilter, languages entity.VocabularyLanguages) ([]entity.UserVocabulary, error)
+  {method} + ListUnlearnedVocabularies(ctx context.Context, userID string, filter entity.UnlearnedVocabularyFilter, languages entity.VocabularyLanguages) ([]entity.UserVocabulary, error)
+  {method} + UpdateUserVocabulary(ctx context.Context, userID string, id int64, input entity.UserVocabularyUpdate, languages entity.VocabularyLanguages) (entity.UserVocabulary, error)
+  {method} + DeleteUserVocabulary(ctx context.Context, userID string, id int64, languages entity.VocabularyLanguages) error
+  {method} - getUserVocabulary(ctx context.Context, userID string, id int64) (entity.UserVocabulary, error)
+  }
+  interface "scanner" as T_internal_repo_persistent_dictionary_scanner {
+  {method} + Scan(...any) error
+  }
+}
+package "internal/repo/persistent/iap" as P_internal_repo_persistent_iap #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_iap_Repo <<repository>> {
+  {field} - pool : *postgres.Postgres
+  {field} - db : db
+  --
+  {method} + WithinTransaction(ctx context.Context, fn func(iaprepo.Repositories) error) (returnErr error)
+  {method} + Create(ctx context.Context, sub *entity.UserSubscription) error
+  {method} + Update(ctx context.Context, sub *entity.UserSubscription) error
+  {method} + GetActiveByUserID(ctx context.Context, userID string) (*entity.UserSubscription, error)
+  {method} + GetByOriginalTransactionID(ctx context.Context, originalID string) (*entity.UserSubscription, error)
+  {method} - getSubscription(ctx context.Context, where string, arg any) (*entity.UserSubscription, error)
+  {method} + UpsertSubscriptionTx(ctx context.Context, sub *entity.UserSubscription) (bool, error)
+  {method} + InsertReceipt(ctx context.Context, receipt *entity.IAPReceipt) error
+  {method} + CheckTransactionExists(ctx context.Context, transactionID string) (bool, error)
+  {method} + UpdatePremiumUntil(ctx context.Context, userID string, premiumUntil *time.Time) error
+  {method} + InsertWebhookEvent(ctx context.Context, provider, eventID string, eventTime time.Time) (bool, error)
+  }
+  interface "db" as T_internal_repo_persistent_iap_db {
+  {method} + Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+  {method} + QueryRow(context.Context, string, ...any) pgx.Row
+  }
+}
+package "internal/repo/persistent/language" as P_internal_repo_persistent_language #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_language_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + ListLanguages(ctx context.Context) ([]entity.Language, error)
+  {method} + GetLanguage(ctx context.Context, id int) (entity.Language, error)
+  {method} + GetLanguageByCode(ctx context.Context, code string) (entity.Language, error)
+  {method} + CreateLanguage(ctx context.Context, language *entity.Language) error
+  {method} + UpdateLanguage(ctx context.Context, language *entity.Language) error
+  }
+}
+package "internal/repo/persistent/learningcontent" as P_internal_repo_persistent_learningcontent #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_learningcontent_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + GetQuizzes(ctx context.Context, videoID int64) ([]entity.LearningQuiz, error)
+  {method} + SaveQuizzesIfAbsent(ctx context.Context, videoID int64, quizzes []entity.GeneratedQuiz) error
+  {method} + GetLocalizedLearningContent(ctx context.Context, videoID int64, languageID int) (entity.VideoSummary, []entity.DictionaryEntry, error)
+  {method} + SaveLocalizedLearningContentIfAbsent(ctx context.Context, summary entity.VideoSummary, dictionaryIDs []int64) error
+  }
+}
+package "internal/repo/persistent/level" as P_internal_repo_persistent_level #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_level_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + ListLevels(ctx context.Context, languageID *int) ([]entity.Level, error)
+  {method} + CreateLevel(ctx context.Context, level *entity.Level) error
+  {method} + UpdateLevel(ctx context.Context, level *entity.Level) error
+  {method} + DeleteLevel(ctx context.Context, id int) error
+  }
+}
+package "internal/repo/persistent/quota" as P_internal_repo_persistent_quota #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_quota_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + Consume(ctx context.Context, userID string, feature entity.FeatureKey, windowStart time.Time, limit int) ( used int, allowed bool, err error, )
+  }
+}
+package "internal/repo/persistent/shadowing" as P_internal_repo_persistent_shadowing #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_shadowing_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + GetPrompt(ctx context.Context, videoID, captionID int64) (entity.ShadowingPrompt, error)
+  {method} + SaveAttempt(ctx context.Context, userID string, prompt entity.ShadowingPrompt, assessment entity.PronunciationAssessment) (entity.ShadowingAttempt, error)
+  {method} + ListAttempts(ctx context.Context, userID string, videoID, captionID int64) (entity.ShadowingAttemptList, error)
+  }
+}
+package "internal/repo/persistent/topic" as P_internal_repo_persistent_topic #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_topic_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + ListTopics(ctx context.Context) ([]entity.Topic, error)
+  {method} + CreateTopic(ctx context.Context, topic *entity.Topic) error
+  {method} + UpdateTopic(ctx context.Context, topic *entity.Topic) error
+  {method} + SetTopicActive(ctx context.Context, id int, isActive bool) (entity.Topic, error)
+  {method} + DeleteTopic(ctx context.Context, id int) error
+  }
+}
+package "internal/repo/persistent/user" as P_internal_repo_persistent_user #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_user_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + Store(ctx context.Context, user *entity.User) error
+  {method} + UpdateFirebaseProfile(ctx context.Context, id, username, avatarURL string) error
+  {method} + UpdateLanguages(ctx context.Context, id string, nativeLanguageID, targetLanguageID int) error
+  {method} + ListWatchHistory(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + GetWatchHistory(ctx context.Context, userID string, videoID int64) (entity.UserVideo, bool, error)
+  {method} + GetVideoState(ctx context.Context, userID string, videoID int64) (entity.VideoState, error)
+  {method} + ListWatchLater(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} - listUserVideos(ctx context.Context, table, listType, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + UpsertWatchHistory(ctx context.Context, userID string, videoID int64, lastPositionSeconds int) error
+  {method} + RemoveWatchHistory(ctx context.Context, userID string, videoID int64) error
+  {method} + SaveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + RemoveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + CompleteDictation(ctx context.Context, userID string, videoID, captionID int64) (entity.DictationProgress, error)
+  {method} + ListCompletedDictations(ctx context.Context, userID string, videoID int64) (entity.DictationProgressList, error)
+  {method} + GetByID(ctx context.Context, id string) (entity.User, error)
+  {method} + GetByEmail(ctx context.Context, email string) (entity.User, error)
+  {method} + GetByFirebaseUID(ctx context.Context, firebaseUID string) (entity.User, error)
+  {method} - getUser(ctx context.Context, column, value string) (entity.User, error)
+  }
+}
+package "internal/repo/persistent/video" as P_internal_repo_persistent_video #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_video_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + ListVideos(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} - listVideosPerChannel(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} + GetVideo(ctx context.Context, id int64) (entity.Video, error)
+  {method} + UpsertUserVideo(ctx context.Context, userID string, preview entity.YouTubeVideoPreview, languageID int) (entity.Video, bool, error)
+  {method} + ListUserVideos(ctx context.Context, userID string, limit, offset int) (entity.VideoList, error)
+  {method} + RemoveUserVideo(ctx context.Context, userID string, videoID int64) error
+  {method} + UpdateVideoLanguage(ctx context.Context, id int64, languageID int) error
+  {method} + CreateVideo(ctx context.Context, input entity.VideoInput) (entity.Video, error)
+  {method} + UpdateVideo(ctx context.Context, id int64, input entity.VideoInput) (entity.Video, error)
+  {method} + SetVideoStatus(ctx context.Context, id int64, expectedStatus, nextStatus string) (entity.Video, error)
+  {method} + DeleteVideo(ctx context.Context, id int64) error
+  }
+  interface "scanner" as T_internal_repo_persistent_video_scanner {
+  {method} + Scan(...any) error
+  }
+}
+package "internal/usecase/repo" as P_internal_usecase_repo #FFF3D9 {
+  interface "ReceiptRepo" as T_internal_usecase_repo_ReceiptRepo {
+  {method} + InsertReceipt(ctx context.Context, receipt *entity.IAPReceipt) error
+  {method} + CheckTransactionExists(ctx context.Context, transactionID string) (bool, error)
+  }
+  class "Repositories" as T_internal_usecase_repo_Repositories {
+  {field} + Subscriptions : SubscriptionRepo
+  {field} + Receipts : ReceiptRepo
+  {field} + Users : UserRepo
+  {field} + WebhookEvents : WebhookEventRepo
+  }
+  interface "SubscriptionRepo" as T_internal_usecase_repo_SubscriptionRepo {
+  {method} + Create(ctx context.Context, subscription *entity.UserSubscription) error
+  {method} + Update(ctx context.Context, subscription *entity.UserSubscription) error
+  {method} + GetActiveByUserID(ctx context.Context, userID string) (*entity.UserSubscription, error)
+  {method} + GetByOriginalTransactionID(ctx context.Context, originalTransactionID string) (*entity.UserSubscription, error)
+  {method} + UpsertSubscriptionTx(ctx context.Context, subscription *entity.UserSubscription) (bool, error)
+  }
+  interface "UnitOfWork" as T_internal_usecase_repo_UnitOfWork {
+  {method} + WithinTransaction(ctx context.Context, fn func(Repositories) error) error
+  }
+  interface "UserRepo" as T_internal_usecase_repo_UserRepo {
+  {method} + UpdatePremiumUntil(ctx context.Context, userID string, premiumUntil *time.Time) error
+  }
+  interface "WebhookEventRepo" as T_internal_usecase_repo_WebhookEventRepo {
+  {method} + InsertWebhookEvent(ctx context.Context, provider, eventID string, eventTime time.Time) (bool, error)
+  }
+}
+package "pkg/postgres" as P_pkg_postgres #EEEEEE {
+  class "Postgres" as T_pkg_postgres_Postgres {
+  {field} - maxPoolSize : int
+  {field} - connAttempts : int
+  {field} - connTimeout : time.Duration
+  {field} + Builder : squirrel.StatementBuilderType
+  {field} + Pool : *pgxpool.Pool
+  --
+  {method} + Close()
+  }
+}
+T_internal_entity_AdminSubscription ..> T_internal_entity_IAPPlatform : Platform type
+T_internal_entity_AdminSubscription ..> T_internal_entity_SubscriptionStatus : Status type
+T_internal_entity_AdminUser --> "1" T_internal_entity_AdminUserIAP : IAP
+T_internal_entity_AdminUser --> "1" T_internal_entity_User : embeds
+T_internal_entity_AdminUserIAP --> "0..1" T_internal_entity_AdminSubscription : Subscription
+T_internal_entity_Caption "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_Caption --> "0..*" T_internal_entity_CaptionTranslation : Translations
+T_internal_entity_CaptionInput --> "0..*" T_internal_entity_CaptionTranslationInput : Translations
+T_internal_entity_CaptionList --> "0..*" T_internal_entity_Caption : Items
+T_internal_entity_CaptionTranslation "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_Dashboard --> "0..*" T_internal_entity_DashboardDay : Daily
+T_internal_entity_Dashboard --> "0..*" T_internal_entity_DashboardVideo : RecentVideos
+T_internal_entity_Dashboard --> "1" T_internal_entity_DashboardPeriod : Period
+T_internal_entity_Dashboard --> "1" T_internal_entity_DashboardTotals : Totals
+T_internal_entity_Dashboard --> "1" T_internal_entity_DashboardVideoStatus : VideoStatus
+T_internal_entity_DictationProgress "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Caption : CaptionID
+T_internal_entity_DictationProgress "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_DictationProgressList --> "0..*" T_internal_entity_DictationProgress : Items
+T_internal_entity_DictionaryEntry "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : SourceLanguageID
+T_internal_entity_DictionaryEntry "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : TargetLanguageID
+T_internal_entity_IAPReceipt "0..*" -[#788B83,dashed]-> "1" T_internal_entity_User : UserID
+T_internal_entity_IAPReceipt ..> T_internal_entity_IAPPlatform : Platform type
+T_internal_entity_LearningQuiz "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : video_quizzes.video_id
+T_internal_entity_LearningQuiz --> "0..*" T_internal_entity_LearningQuizOption : Options
+T_internal_entity_Level "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_Level --> "0..*" T_internal_entity_LevelTranslation : Translations
+T_internal_entity_LevelTranslation "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_PronunciationAssessment --> "0..*" T_internal_entity_ShadowingWordResult : Words
+T_internal_entity_ShadowingAttempt "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Caption : CaptionID
+T_internal_entity_ShadowingAttempt "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_ShadowingAttempt --> "0..*" T_internal_entity_ShadowingWordResult : Words
+T_internal_entity_ShadowingAttemptList --> "0..*" T_internal_entity_ShadowingAttempt : Items
+T_internal_entity_ShadowingPrompt "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Caption : CaptionID
+T_internal_entity_ShadowingPrompt "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_Topic --> "0..*" T_internal_entity_TopicTranslation : Translations
+T_internal_entity_TopicTranslation "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_User "0..*" -[#788B83,dashed]-> "0..*" T_internal_entity_Video : user_videos / watch_history / watch_later
+T_internal_entity_User "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : NativeLanguageID
+T_internal_entity_User "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : TargetLanguageID
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_DictationProgress : dictation_progress.user_id
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_ShadowingAttempt : shadowing_attempts.user_id
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_UserVocabulary : user_vocabularies.user_id
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_VocabularySet : vocab_sets.user_id
+T_internal_entity_UserList --> "0..*" T_internal_entity_AdminUser : Items
+T_internal_entity_UserSubscription "0..*" -[#788B83,dashed]-> "1" T_internal_entity_User : UserID
+T_internal_entity_UserSubscription ..> T_internal_entity_IAPPlatform : Platform type
+T_internal_entity_UserSubscription ..> T_internal_entity_SubscriptionStatus : Status type
+T_internal_entity_UserVideoList --> "0..*" T_internal_entity_UserVideo : Items
+T_internal_entity_UserVocabulary "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Caption : CaptionID
+T_internal_entity_UserVocabulary "0..*" -[#788B83,dashed]-> "1" T_internal_entity_VocabularySet : VocabSetID
+T_internal_entity_UserVocabulary --> "1" T_internal_entity_DictionaryEntry : Entry
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "0..*" T_internal_entity_DictionaryEntry : video_dictionary_entries
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "0..*" T_internal_entity_Topic : video_topics
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Channel : videos.channel_id
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : videos.language_id
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Level : videos.level_id + language_id
+T_internal_entity_Video --> "0..*" T_internal_entity_VideoTopic : Topics
+T_internal_entity_Video --> "1" T_internal_entity_VideoCaptionAvailability : CaptionAvailability
+T_internal_entity_Video --> "1" T_internal_entity_VideoChannel : Channel
+T_internal_entity_Video --> "1" T_internal_entity_VideoLanguage : Language
+T_internal_entity_Video --> "1" T_internal_entity_VideoLevel : Level
+T_internal_entity_VideoCaptionAvailability --> "0..*" T_internal_entity_VideoCaptionTranslationAvailability : Translations
+T_internal_entity_VideoList --> "0..*" T_internal_entity_Video : Items
+T_internal_entity_VideoSummary "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_VideoSummary "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_VocabularyOverview --> "0..*" T_internal_entity_VocabularyCategorySummary : Categories
+T_internal_entity_VocabularySet "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : SourceLanguageID
+T_internal_entity_VocabularySet "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : TargetLanguageID
+T_internal_repo_AdminUserRepo ..> T_internal_entity_User : parameter / result
+T_internal_repo_AdminUserRepo ..> T_internal_entity_UserFilter : parameter / result
+T_internal_repo_AdminUserRepo ..> T_internal_entity_UserList : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_Caption : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_CaptionFilter : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_CaptionInput : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_CaptionList : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_CaptionTranslationUpsert : parameter / result
+T_internal_repo_ChannelRepo ..> T_internal_entity_Channel : parameter / result
+T_internal_repo_DashboardRepo ..> T_internal_entity_Dashboard : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_DictionaryEntry : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_DictionaryInput : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_UnlearnedVocabularyFilter : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_UserVocabulary : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_UserVocabularyFilter : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_UserVocabularyInput : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_UserVocabularyUpdate : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_VocabularyLanguages : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_VocabularyOverview : parameter / result
+T_internal_repo_DictionaryRepo ..> T_internal_entity_VocabularySet : parameter / result
+T_internal_repo_LanguageRepo ..> T_internal_entity_Language : parameter / result
+T_internal_repo_LearningContentRepo ..> T_internal_entity_DictionaryEntry : parameter / result
+T_internal_repo_LearningContentRepo ..> T_internal_entity_GeneratedQuiz : parameter / result
+T_internal_repo_LearningContentRepo ..> T_internal_entity_LearningQuiz : parameter / result
+T_internal_repo_LearningContentRepo ..> T_internal_entity_VideoSummary : parameter / result
+T_internal_repo_LevelRepo ..> T_internal_entity_Level : parameter / result
+T_internal_repo_QuotaRepo ..> T_internal_entity_FeatureKey : parameter / result
+T_internal_repo_ShadowingRepo ..> T_internal_entity_PronunciationAssessment : parameter / result
+T_internal_repo_ShadowingRepo ..> T_internal_entity_ShadowingAttempt : parameter / result
+T_internal_repo_ShadowingRepo ..> T_internal_entity_ShadowingAttemptList : parameter / result
+T_internal_repo_ShadowingRepo ..> T_internal_entity_ShadowingPrompt : parameter / result
+T_internal_repo_TopicRepo ..> T_internal_entity_Topic : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_DictationProgress : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_DictationProgressList : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_User : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_UserVideo : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_UserVideoList : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_VideoState : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_Video : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_VideoFilter : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_VideoInput : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_VideoList : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_YouTubeVideoPreview : parameter / result
+T_internal_repo_persistent_adminuser_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_adminuser_Repo ..> T_internal_entity_User : parameter / result
+T_internal_repo_persistent_adminuser_Repo ..> T_internal_entity_UserFilter : parameter / result
+T_internal_repo_persistent_adminuser_Repo ..> T_internal_entity_UserList : parameter / result
+T_internal_repo_persistent_adminuser_Repo ..|> T_internal_repo_AdminUserRepo
+T_internal_repo_persistent_caption_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_caption_Repo ..> T_internal_entity_Caption : parameter / result
+T_internal_repo_persistent_caption_Repo ..> T_internal_entity_CaptionFilter : parameter / result
+T_internal_repo_persistent_caption_Repo ..> T_internal_entity_CaptionInput : parameter / result
+T_internal_repo_persistent_caption_Repo ..> T_internal_entity_CaptionList : parameter / result
+T_internal_repo_persistent_caption_Repo ..> T_internal_entity_CaptionTranslationUpsert : parameter / result
+T_internal_repo_persistent_caption_Repo ..|> T_internal_repo_CaptionRepo
+T_internal_repo_persistent_channel_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_channel_Repo ..> T_internal_entity_Channel : parameter / result
+T_internal_repo_persistent_channel_Repo ..|> T_internal_repo_ChannelRepo
+T_internal_repo_persistent_dashboard_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_dashboard_Repo ..> T_internal_entity_Dashboard : parameter / result
+T_internal_repo_persistent_dashboard_Repo ..|> T_internal_repo_DashboardRepo
+T_internal_repo_persistent_dictionary_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_DictionaryEntry : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_DictionaryInput : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_UnlearnedVocabularyFilter : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_UserVocabulary : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_UserVocabularyFilter : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_UserVocabularyInput : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_UserVocabularyUpdate : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_VocabularyLanguages : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_VocabularyOverview : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..> T_internal_entity_VocabularySet : parameter / result
+T_internal_repo_persistent_dictionary_Repo ..|> T_internal_repo_DictionaryRepo
+T_internal_repo_persistent_iap_Repo --> "0..1" T_pkg_postgres_Postgres : pool
+T_internal_repo_persistent_iap_Repo --> T_internal_repo_persistent_iap_db : db
+T_internal_repo_persistent_iap_Repo ..> T_internal_entity_IAPReceipt : parameter / result
+T_internal_repo_persistent_iap_Repo ..> T_internal_entity_UserSubscription : parameter / result
+T_internal_repo_persistent_iap_Repo ..> T_internal_usecase_repo_Repositories : parameter / result
+T_internal_repo_persistent_iap_Repo ..|> T_internal_usecase_repo_ReceiptRepo
+T_internal_repo_persistent_iap_Repo ..|> T_internal_usecase_repo_SubscriptionRepo
+T_internal_repo_persistent_iap_Repo ..|> T_internal_usecase_repo_UnitOfWork
+T_internal_repo_persistent_iap_Repo ..|> T_internal_usecase_repo_UserRepo
+T_internal_repo_persistent_iap_Repo ..|> T_internal_usecase_repo_WebhookEventRepo
+T_internal_repo_persistent_language_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_language_Repo ..> T_internal_entity_Language : parameter / result
+T_internal_repo_persistent_language_Repo ..|> T_internal_repo_LanguageRepo
+T_internal_repo_persistent_learningcontent_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_learningcontent_Repo ..> T_internal_entity_DictionaryEntry : parameter / result
+T_internal_repo_persistent_learningcontent_Repo ..> T_internal_entity_GeneratedQuiz : parameter / result
+T_internal_repo_persistent_learningcontent_Repo ..> T_internal_entity_LearningQuiz : parameter / result
+T_internal_repo_persistent_learningcontent_Repo ..> T_internal_entity_VideoSummary : parameter / result
+T_internal_repo_persistent_learningcontent_Repo ..|> T_internal_repo_LearningContentRepo
+T_internal_repo_persistent_level_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_level_Repo ..> T_internal_entity_Level : parameter / result
+T_internal_repo_persistent_level_Repo ..|> T_internal_repo_LevelRepo
+T_internal_repo_persistent_quota_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_quota_Repo ..> T_internal_entity_FeatureKey : parameter / result
+T_internal_repo_persistent_quota_Repo ..|> T_internal_repo_QuotaRepo
+T_internal_repo_persistent_shadowing_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_shadowing_Repo ..> T_internal_entity_PronunciationAssessment : parameter / result
+T_internal_repo_persistent_shadowing_Repo ..> T_internal_entity_ShadowingAttempt : parameter / result
+T_internal_repo_persistent_shadowing_Repo ..> T_internal_entity_ShadowingAttemptList : parameter / result
+T_internal_repo_persistent_shadowing_Repo ..> T_internal_entity_ShadowingPrompt : parameter / result
+T_internal_repo_persistent_shadowing_Repo ..|> T_internal_repo_ShadowingRepo
+T_internal_repo_persistent_topic_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_topic_Repo ..> T_internal_entity_Topic : parameter / result
+T_internal_repo_persistent_topic_Repo ..|> T_internal_repo_TopicRepo
+T_internal_repo_persistent_user_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_user_Repo ..> T_internal_entity_DictationProgress : parameter / result
+T_internal_repo_persistent_user_Repo ..> T_internal_entity_DictationProgressList : parameter / result
+T_internal_repo_persistent_user_Repo ..> T_internal_entity_User : parameter / result
+T_internal_repo_persistent_user_Repo ..> T_internal_entity_UserVideo : parameter / result
+T_internal_repo_persistent_user_Repo ..> T_internal_entity_UserVideoList : parameter / result
+T_internal_repo_persistent_user_Repo ..> T_internal_entity_VideoState : parameter / result
+T_internal_repo_persistent_user_Repo ..|> T_internal_repo_UserRepo
+T_internal_repo_persistent_video_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_video_Repo ..> T_internal_entity_Video : parameter / result
+T_internal_repo_persistent_video_Repo ..> T_internal_entity_VideoFilter : parameter / result
+T_internal_repo_persistent_video_Repo ..> T_internal_entity_VideoInput : parameter / result
+T_internal_repo_persistent_video_Repo ..> T_internal_entity_VideoList : parameter / result
+T_internal_repo_persistent_video_Repo ..> T_internal_entity_YouTubeVideoPreview : parameter / result
+T_internal_repo_persistent_video_Repo ..|> T_internal_repo_VideoRepo
+T_internal_usecase_repo_ReceiptRepo ..> T_internal_entity_IAPReceipt : parameter / result
+T_internal_usecase_repo_Repositories --> T_internal_usecase_repo_ReceiptRepo : Receipts
+T_internal_usecase_repo_Repositories --> T_internal_usecase_repo_SubscriptionRepo : Subscriptions
+T_internal_usecase_repo_Repositories --> T_internal_usecase_repo_UserRepo : Users
+T_internal_usecase_repo_Repositories --> T_internal_usecase_repo_WebhookEventRepo : WebhookEvents
+T_internal_usecase_repo_SubscriptionRepo ..> T_internal_entity_UserSubscription : parameter / result
+T_internal_usecase_repo_UnitOfWork ..> T_internal_usecase_repo_Repositories : parameter / result
+legend left
+  + exported (Go) / - unexported (Go)
+  --> field / injected dependency / embedding
+  ..|> implicit interface implementation
+  ..> parameter, result or named type
+  Dashed green arrow: ID / SQL association
+  Go embedding does not mean class inheritance.
+endlegend
+@enduml

@@ -1,0 +1,521 @@
+@startuml database-class-diagram
+title Database class diagram — go-clean-template
+' Nguồn: migrations/*.up.sql, theo thứ tự tên; không truy cập database đang chạy.
+' Migration cuối: 20260930000001_seed_default_languages.up.sql
+left to right direction
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam nodesep 50
+skinparam ranksep 80
+skinparam linetype polyline
+skinparam wrapWidth 350
+
+package "Tài khoản và hạn mức" #E8F0FE {
+  class "users" as users <<table>> {
+    {field} id : UUID <<PK>> [NOT NULL]
+    {field} username : VARCHAR(255) [NOT NULL]
+    {field} email : VARCHAR(255) <<UQ>> [NOT NULL]
+    {field} password_hash : VARCHAR(255) [NULL]
+    {field} created_at : TIMESTAMP [NOT NULL] = now()
+    {field} updated_at : TIMESTAMP [NOT NULL] = now()
+    {field} firebase_uid : VARCHAR(128) [NULL]
+    {field} role : VARCHAR(50) [NOT NULL] = 'user'
+    {field} avatar_url : TEXT [NULL]
+    {field} native_language_id : INT <<FK>> [NULL]
+    {field} target_language_id : INT <<FK>> [NULL]
+    {field} is_active : BOOLEAN [NOT NULL] = TRUE
+    {field} premium_until : TIMESTAMPTZ [NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (email)
+    {field} role: CHECK (role IN ('user', 'admin'))
+    -- Chỉ mục bổ sung --
+    {field} UNIQUE INDEX users_firebase_uid_key (firebase_uid) WHERE firebase_uid IS NOT NULL
+    {field} INDEX idx_users_native_language (native_language_id)
+    {field} INDEX idx_users_target_language (target_language_id)
+    {field} INDEX idx_users_username (username)
+  }
+  class "tasks" as tasks <<table>> {
+    {field} id : UUID <<PK>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} title : VARCHAR(255) [NOT NULL]
+    {field} description : TEXT [NULL] = ''
+    {field} status : VARCHAR(20) [NOT NULL] = 'todo'
+    {field} created_at : TIMESTAMP [NOT NULL] = now()
+    {field} updated_at : TIMESTAMP [NOT NULL] = now()
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_tasks_user_id (user_id)
+    {field} INDEX idx_tasks_user_status (user_id, status)
+  }
+  class "feature_usage_counters" as feature_usage_counters <<table>> {
+    {field} user_id : UUID <<PK, FK>> [NOT NULL]
+    {field} feature_key : VARCHAR(100) <<PK>> [NOT NULL]
+    {field} window_start : TIMESTAMPTZ <<PK>> [NOT NULL]
+    {field} used_count : INTEGER [NOT NULL] = 0
+    {field} updated_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (user_id, feature_key, window_start)
+    {field} used_count: CHECK (used_count >= 0)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_feature_usage_counters_window (feature_key, window_start)
+  }
+}
+
+package "Danh mục và bản dịch" #E8F5E9 {
+  class "languages" as languages <<table>> {
+    {field} id : INT <<PK, IDENTITY>> [NOT NULL]
+    {field} code : VARCHAR(10) <<UQ>> [NOT NULL]
+    {field} name : VARCHAR(50) [NOT NULL]
+    {field} is_active : BOOLEAN [NOT NULL] = TRUE
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} flag_emoji : VARCHAR(16) [NOT NULL]
+    {field} is_learnable : BOOLEAN [NOT NULL] = FALSE
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (code)
+  }
+  class "levels" as levels <<table>> {
+    {field} id : INT <<PK, IDENTITY>> [NOT NULL]
+    {field} code : VARCHAR(20) [NOT NULL]
+    {field} language_id : INT <<FK>> [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_level_code_language: UNIQUE (code, language_id)
+    {field} uq_levels_id_language: UNIQUE (id, language_id)
+  }
+  class "level_translations" as level_translations <<table>> {
+    {field} level_id : INT <<PK, FK>> [NOT NULL]
+    {field} language_id : INT <<PK, FK>> [NOT NULL]
+    {field} name : VARCHAR(100) [NOT NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (level_id, language_id)
+  }
+  class "topics" as topics <<table>> {
+    {field} id : INT <<PK, IDENTITY>> [NOT NULL]
+    {field} slug : VARCHAR(100) <<UQ>> [NOT NULL]
+    {field} icon_url : TEXT [NULL]
+    {field} is_active : BOOLEAN [NOT NULL] = TRUE
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (slug)
+  }
+  class "topic_translations" as topic_translations <<table>> {
+    {field} topic_id : INT <<PK, FK>> [NOT NULL]
+    {field} language_id : INT <<PK, FK>> [NOT NULL]
+    {field} name : VARCHAR(100) [NOT NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (topic_id, language_id)
+  }
+  class "channels" as channels <<table>> {
+    {field} id : INT <<PK, IDENTITY>> [NOT NULL]
+    {field} channel_youtube_id : VARCHAR(100) <<UQ>> [NOT NULL]
+    {field} channel_name : VARCHAR(150) [NOT NULL]
+    {field} avatar_url : TEXT [NULL]
+    {field} is_active : BOOLEAN [NOT NULL] = TRUE
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (channel_youtube_id)
+  }
+}
+
+package "Video và nội dung học" #FFF3E0 {
+  class "videos" as videos <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} title : VARCHAR(255) [NOT NULL]
+    {field} youtube_id : VARCHAR(50) <<UQ>> [NOT NULL]
+    {field} thumbnail_url : TEXT [NULL]
+    {field} duration_seconds : INT [NOT NULL] = 0
+    {field} status : VARCHAR(20) [NOT NULL] = 'published'
+    {field} language_id : INT <<FK>> [NOT NULL]
+    {field} level_id : INT <<FK>> [NULL]
+    {field} channel_id : INT <<FK>> [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} updated_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} is_system : BOOLEAN [NOT NULL] = TRUE
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (youtube_id)
+    {field} duration_seconds: CHECK (duration_seconds >= 0)
+    {field} chk_video_status: CHECK (status IN ('draft', 'published', 'archived'))
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_videos_lang_level (language_id, level_id, status)
+    {field} INDEX idx_videos_channel (channel_id)
+  }
+  class "video_topics" as video_topics <<table>> {
+    {field} video_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} topic_id : INT <<PK, FK>> [NOT NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (video_id, topic_id)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_video_topics_topic_id (topic_id)
+  }
+  class "video_captions" as video_captions <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} sentence_order : INT [NOT NULL]
+    {field} start_time_ms : BIGINT [NOT NULL]
+    {field} end_time_ms : BIGINT [NOT NULL]
+    {field} content : TEXT [NOT NULL]
+    {field} pinyin_or_furigana : TEXT [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_video_sentence_order: UNIQUE (video_id, sentence_order)
+    {field} uq_video_captions_id_video: UNIQUE (id, video_id)
+    {field} sentence_order: CHECK (sentence_order >= 0)
+    {field} start_time_ms: CHECK (start_time_ms >= 0)
+    {field} content: CHECK (length(trim(content)) > 0)
+    {field} chk_caption_time: CHECK (end_time_ms >= start_time_ms)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_video_captions_video_order (video_id, sentence_order)
+  }
+  class "caption_translations" as caption_translations <<table>> {
+    {field} caption_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} language_id : INT <<PK, FK>> [NOT NULL]
+    {field} translated_text : TEXT [NOT NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (caption_id, language_id)
+    {field} translated_text: CHECK (length(trim(translated_text)) > 0)
+  }
+  class "video_summaries" as video_summaries <<table>> {
+    {field} video_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} language_id : INT <<PK, FK>> [NOT NULL]
+    {field} content : TEXT [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} updated_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (video_id, language_id)
+    {field} content: CHECK (length(trim(content)) > 0)
+  }
+  class "video_quizzes" as video_quizzes <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} display_order : INT [NOT NULL]
+    {field} question : TEXT [NOT NULL]
+    {field} correct_option : INT [NOT NULL]
+    {field} explanation : TEXT [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (video_id, display_order)
+    {field} display_order: CHECK (display_order >= 1)
+    {field} question: CHECK (length(trim(question)) > 0)
+    {field} correct_option: CHECK (correct_option BETWEEN 0 AND 3)
+    {field} explanation: CHECK (length(trim(explanation)) > 0)
+  }
+  class "video_quiz_options" as video_quiz_options <<table>> {
+    {field} quiz_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} display_order : INT <<PK>> [NOT NULL]
+    {field} content : TEXT [NOT NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (quiz_id, display_order)
+    {field} display_order: CHECK (display_order BETWEEN 0 AND 3)
+    {field} content: CHECK (length(trim(content)) > 0)
+  }
+  class "video_dictionary_entries" as video_dictionary_entries <<table>> {
+    {field} video_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} target_language_id : INT <<PK, FK>> [NOT NULL]
+    {field} dictionary_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} display_order : INT [NOT NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (video_id, target_language_id, dictionary_id)
+    {field} UNIQUE (video_id, target_language_id, display_order)
+    {field} display_order: CHECK (display_order >= 1)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_video_dictionary_entries_dictionary (dictionary_id)
+  }
+}
+
+package "Thư viện và tiến độ" #E0F7FA {
+  class "user_videos" as user_videos <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_user_videos_user_video: UNIQUE (user_id, video_id)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_user_videos_user_created (user_id, created_at DESC)
+    {field} INDEX idx_user_videos_video (video_id)
+  }
+  class "user_watch_later" as user_watch_later <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_user_watch_later: UNIQUE (user_id, video_id)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_watch_later_user_created (user_id, created_at DESC)
+  }
+  class "user_watch_history" as user_watch_history <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} last_position_seconds : INT [NOT NULL] = 0
+    {field} last_watched_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_user_watch_history: UNIQUE (user_id, video_id)
+    {field} last_position_seconds: CHECK (last_position_seconds >= 0)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_watch_history_user (user_id, last_watched_at DESC)
+  }
+  class "dictation_progress" as dictation_progress <<table>> {
+    {field} user_id : UUID <<PK, FK>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} caption_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} is_completed : BOOLEAN [NOT NULL] = TRUE
+    {field} completed_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (user_id, caption_id)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_dictation_user_video (user_id, video_id)
+  }
+}
+
+package "Từ điển và từ vựng" #F3E5F5 {
+  class "dictionary" as dictionary <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} word : VARCHAR(150) [NOT NULL]
+    {field} source_language_id : INT <<FK>> [NULL]
+    {field} target_language_id : INT <<FK>> [NULL]
+    {field} phonetic_or_pinyin : VARCHAR(150) [NULL]
+    {field} part_of_speech : VARCHAR(50) [NULL]
+    {field} meaning : TEXT [NOT NULL]
+    {field} example_1_sentence : TEXT [NULL]
+    {field} example_1_translation : TEXT [NULL]
+    {field} example_2_sentence : TEXT [NULL]
+    {field} example_2_translation : TEXT [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} audio_url : TEXT [NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_dictionary_word_lang: UNIQUE NULLS NOT DISTINCT (word, source_language_id, target_language_id)
+    {field} word: CHECK (length(trim(word)) > 0)
+    {field} meaning: CHECK (length(trim(meaning)) > 0)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_dictionary_search (word, source_language_id, target_language_id)
+  }
+  class "vocab_sets" as vocab_sets <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} title : VARCHAR(255) [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} updated_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} source_language_id : INT <<FK>> [NULL]
+    {field} target_language_id : INT <<FK>> [NULL]
+    {field} color_hex : VARCHAR(7) [NOT NULL] = '#3B82F6'
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_vocab_sets_id_user: UNIQUE (id, user_id)
+    {field} title: CHECK (length(trim(title)) > 0)
+    {field} chk_vocab_sets_different_languages: CHECK (source_language_id <> target_language_id)
+    {field} chk_vocab_sets_color_hex: CHECK (color_hex ~ '^#[0-9A-F]{6}$')
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_vocab_sets_user_created (user_id, created_at DESC)
+    {field} INDEX idx_vocab_sets_user_languages_created (user_id, source_language_id, target_language_id, created_at DESC)
+  }
+  class "user_vocabularies" as user_vocabularies <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} vocab_set_id : BIGINT <<FK>> [NOT NULL]
+    {field} is_learned : BOOLEAN [NOT NULL] = FALSE
+    {field} learned_at : TIMESTAMPTZ [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} updated_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} dictionary_id : BIGINT <<FK>> [NOT NULL]
+    {field} caption_id : BIGINT <<FK>> [NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_user_vocab_set_dict: UNIQUE NULLS NOT DISTINCT (user_id, vocab_set_id, dictionary_id)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_user_vocabularies_user_created (user_id, created_at DESC)
+    {field} INDEX idx_user_vocabularies_set_learned_created (vocab_set_id, is_learned, created_at DESC)
+  }
+}
+
+package "Luyện phát âm" #FCE4EC {
+  class "shadowing_attempts" as shadowing_attempts <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} caption_id : BIGINT <<FK>> [NOT NULL]
+    {field} audio_url : TEXT [NULL]
+    {field} accuracy_score : NUMERIC(5,2) [NULL]
+    {field} fluency_score : NUMERIC(5,2) [NULL]
+    {field} completeness_score : NUMERIC(5,2) [NULL]
+    {field} pronunciation_score : NUMERIC(5,2) [NULL]
+    {field} provider_response_json : JSONB [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} provider : VARCHAR(20) [NOT NULL] = 'azure'
+    {field} prosody_score : NUMERIC(5,2) [NULL]
+    {field} locale : VARCHAR(20) [NULL]
+    {field} duration_ms : BIGINT [NULL]
+    {field} reference_text : TEXT [NOT NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_shadowing_user_caption: UNIQUE (user_id, caption_id)
+    {field} accuracy_score: CHECK (accuracy_score BETWEEN 0 AND 100)
+    {field} fluency_score: CHECK (fluency_score BETWEEN 0 AND 100)
+    {field} completeness_score: CHECK (completeness_score BETWEEN 0 AND 100)
+    {field} pronunciation_score: CHECK (pronunciation_score BETWEEN 0 AND 100)
+    {field} prosody_score: CHECK (prosody_score BETWEEN 0 AND 100)
+    {field} duration_ms: CHECK (duration_ms IS NULL OR duration_ms >= 0)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_shadowing_user_caption (user_id, caption_id)
+    {field} INDEX idx_shadowing_attempts_user_created (user_id, created_at DESC)
+  }
+  class "shadowing_word_results" as shadowing_word_results <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} attempt_id : BIGINT <<FK>> [NOT NULL]
+    {field} word_order : INT [NOT NULL]
+    {field} word : TEXT [NOT NULL]
+    {field} accuracy_score : NUMERIC(5,2) [NULL]
+    {field} error_type : VARCHAR(30) [NULL]
+    {field} phonemes_json : JSONB [NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_shadowing_attempt_word_order: UNIQUE (attempt_id, word_order)
+    {field} word_order: CHECK (word_order >= 0)
+    {field} word: CHECK (length(trim(word)) > 0)
+    {field} accuracy_score: CHECK (accuracy_score BETWEEN 0 AND 100)
+  }
+}
+
+package "Mua hàng và thuê bao" #FFFDE7 {
+  class "user_subscriptions" as user_subscriptions <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} platform : VARCHAR(20) [NOT NULL]
+    {field} product_id : VARCHAR(100) [NOT NULL]
+    {field} original_transaction_id : TEXT [NOT NULL]
+    {field} status : VARCHAR(20) [NOT NULL] = 'active'
+    {field} starts_at : TIMESTAMPTZ [NOT NULL]
+    {field} expires_at : TIMESTAMPTZ [NOT NULL]
+    {field} auto_renew : BOOLEAN [NOT NULL] = TRUE
+    {field} last_event_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} updated_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} platform: CHECK (platform IN ('ios', 'android'))
+    {field} status: CHECK (status IN ('active', 'expired', 'in_grace_period', 'cancelled'))
+    -- Chỉ mục bổ sung --
+    {field} UNIQUE INDEX uq_user_active_subscription (user_id) WHERE status IN ('active', 'in_grace_period')
+    {field} INDEX idx_user_subscriptions_original_transaction_id (original_transaction_id)
+    {field} INDEX idx_user_subscriptions_user_status_expires (user_id, status, expires_at)
+  }
+  class "iap_receipts" as iap_receipts <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} platform : VARCHAR(20) [NOT NULL]
+    {field} product_id : VARCHAR(100) [NOT NULL]
+    {field} transaction_id : TEXT <<UQ>> [NOT NULL]
+    {field} original_transaction_id : TEXT [NOT NULL]
+    {field} purchase_time : TIMESTAMPTZ [NOT NULL]
+    {field} expires_time : TIMESTAMPTZ [NOT NULL]
+    {field} raw_payload : JSONB [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (transaction_id)
+    {field} platform: CHECK (platform IN ('ios', 'android'))
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_iap_receipts_user_created_at (user_id, created_at DESC)
+  }
+  class "iap_webhook_events" as iap_webhook_events <<table>> {
+    {field} provider : VARCHAR(20) <<PK>> [NOT NULL]
+    {field} event_id : TEXT <<PK>> [NOT NULL]
+    {field} event_time : TIMESTAMPTZ [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (provider, event_id)
+    {field} provider: CHECK (provider IN ('apple', 'google'))
+  }
+}
+
+languages "0..1" <-- "0..*" users : native_language_id -> (id)\nON DELETE RESTRICT
+languages "0..1" <-- "0..*" users : target_language_id -> (id)\nON DELETE RESTRICT
+users "1" <-- "0..*" tasks : user_id -> (id)\nON DELETE CASCADE
+languages "1" <-- "0..*" levels : language_id -> (id)\nON DELETE CASCADE
+levels "1" <-- "0..*" level_translations : level_id -> (id)\nON DELETE CASCADE
+languages "1" <-- "0..*" level_translations : language_id -> (id)\nON DELETE CASCADE
+topics "1" <-- "0..*" topic_translations : topic_id -> (id)\nON DELETE CASCADE
+languages "1" <-- "0..*" topic_translations : language_id -> (id)\nON DELETE CASCADE
+languages "1" <-- "0..*" videos : language_id -> (id)\nON DELETE RESTRICT
+channels "0..1" <-- "0..*" videos : channel_id -> (id)\nON DELETE RESTRICT
+levels "0..1" <-- "0..*" videos : level_id, language_id -> (id, language_id)\nON DELETE NO ACTION
+videos "1" <-- "0..*" video_topics : video_id -> (id)\nON DELETE CASCADE
+topics "1" <-- "0..*" video_topics : topic_id -> (id)\nON DELETE RESTRICT
+videos "1" <-- "0..*" video_captions : video_id -> (id)\nON DELETE CASCADE
+video_captions "1" <-- "0..*" caption_translations : caption_id -> (id)\nON DELETE CASCADE
+languages "1" <-- "0..*" caption_translations : language_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" user_watch_later : user_id -> (id)\nON DELETE CASCADE
+videos "1" <-- "0..*" user_watch_later : video_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" user_watch_history : user_id -> (id)\nON DELETE CASCADE
+videos "1" <-- "0..*" user_watch_history : video_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" dictation_progress : user_id -> (id)\nON DELETE CASCADE
+video_captions "1" <-- "0..*" dictation_progress : caption_id, video_id -> (id, video_id)\nON DELETE CASCADE
+users "1" <-- "0..*" shadowing_attempts : user_id -> (id)\nON DELETE CASCADE
+video_captions "1" <-- "0..*" shadowing_attempts : caption_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" user_videos : user_id -> (id)\nON DELETE CASCADE
+videos "1" <-- "0..*" user_videos : video_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" vocab_sets : user_id -> (id)\nON DELETE CASCADE
+languages "0..1" <-- "0..*" vocab_sets : source_language_id -> (id)\nON DELETE RESTRICT
+languages "0..1" <-- "0..*" vocab_sets : target_language_id -> (id)\nON DELETE RESTRICT
+users "1" <-- "0..*" user_vocabularies : user_id -> (id)\nON DELETE CASCADE
+video_captions "0..1" <-- "0..*" user_vocabularies : caption_id -> (id)\nON DELETE SET NULL
+vocab_sets "1" <-- "0..*" user_vocabularies : vocab_set_id, user_id -> (id, user_id)\nON DELETE CASCADE
+dictionary "1" <-- "0..*" user_vocabularies : dictionary_id -> (id)\nON DELETE CASCADE
+languages "0..1" <-- "0..*" dictionary : source_language_id -> (id)\nON DELETE RESTRICT
+languages "0..1" <-- "0..*" dictionary : target_language_id -> (id)\nON DELETE RESTRICT
+videos "1" <-- "0..*" video_summaries : video_id -> (id)\nON DELETE CASCADE
+languages "1" <-- "0..*" video_summaries : language_id -> (id)\nON DELETE CASCADE
+videos "1" <-- "0..*" video_quizzes : video_id -> (id)\nON DELETE CASCADE
+video_quizzes "1" <-- "0..*" video_quiz_options : quiz_id -> (id)\nON DELETE CASCADE
+videos "1" <-- "0..*" video_dictionary_entries : video_id -> (id)\nON DELETE CASCADE
+languages "1" <-- "0..*" video_dictionary_entries : target_language_id -> (id)\nON DELETE CASCADE
+dictionary "1" <-- "0..*" video_dictionary_entries : dictionary_id -> (id)\nON DELETE CASCADE
+shadowing_attempts "1" <-- "0..*" shadowing_word_results : attempt_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" user_subscriptions : user_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" iap_receipts : user_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" feature_usage_counters : user_id -> (id)\nON DELETE CASCADE
+
+note bottom of video_captions
+  Trigger AFTER INSERT / UPDATE / DELETE:
+  invalidate_video_learning_content() xóa nội dung
+  video_summaries, video_quizzes, video_dictionary_entries
+  của COALESCE(NEW.video_id, OLD.video_id).
+end note
+
+note bottom of iap_webhook_events
+  Inbox chống xử lý trùng webhook Apple/Google.
+  Không có FK tới users, receipts hoặc subscriptions.
+end note
+
+legend left
+  Một class tương ứng một bảng PostgreSQL.
+  PK: khóa chính; FK: khóa ngoại; UQ: duy nhất.
+  IDENTITY: GENERATED ALWAYS AS IDENTITY.
+  [NULL] / [NOT NULL]: khả năng nhận giá trị NULL.
+  Mỗi mũi tên là một FK thực tế, kể cả FK ghép.
+  1 / 0..1: số bản ghi cha cho mỗi bản ghi con.
+  0..*: số bản ghi con cho mỗi bản ghi cha.
+  ON DELETE là hành vi xóa ở database.
+  NO ACTION là mặc định khi SQL không ghi ON DELETE.
+  UNIQUE NULLS NOT DISTINCT: NULL được coi là bằng nhau.
+  Phần chỉ mục bổ sung không lặp lại index tự sinh bởi PK/UQ.
+endlegend
+@enduml

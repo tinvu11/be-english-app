@@ -1245,6 +1245,7 @@ const docTemplate = `{
         },
         "/admin/users": {
             "get": {
+                "description": "List users with their current premium entitlement and preferred subscription (entitled first, otherwise latest store event). Store credentials and receipts are excluded.",
                 "produces": [
                     "application/json"
                 ],
@@ -1273,6 +1274,12 @@ const docTemplate = `{
                         "type": "boolean",
                         "description": "Active status",
                         "name": "is_active",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Current premium entitlement",
+                        "name": "is_premium",
                         "in": "query"
                     },
                     {
@@ -4939,6 +4946,97 @@ const docTemplate = `{
                 }
             }
         },
+        "entity.AdminSubscription": {
+            "type": "object",
+            "properties": {
+                "autoRenew": {
+                    "type": "boolean"
+                },
+                "expiresAt": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "integer"
+                },
+                "platform": {
+                    "$ref": "#/definitions/entity.IAPPlatform"
+                },
+                "productId": {
+                    "type": "string"
+                },
+                "startsAt": {
+                    "type": "string"
+                },
+                "status": {
+                    "$ref": "#/definitions/entity.SubscriptionStatus"
+                },
+                "updatedAt": {
+                    "type": "string"
+                }
+            }
+        },
+        "entity.AdminUser": {
+            "type": "object",
+            "properties": {
+                "avatarUrl": {
+                    "type": "string"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-01-01T00:00:00Z"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "john@example.com"
+                },
+                "iap": {
+                    "$ref": "#/definitions/entity.AdminUserIAP"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "550e8400-e29b-41d4-a716-446655440000"
+                },
+                "isActive": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "nativeLanguageId": {
+                    "type": "integer"
+                },
+                "premiumUntil": {
+                    "type": "string"
+                },
+                "role": {
+                    "type": "string",
+                    "example": "user"
+                },
+                "targetLanguageId": {
+                    "type": "integer"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-01-01T00:00:00Z"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "johndoe"
+                }
+            }
+        },
+        "entity.AdminUserIAP": {
+            "type": "object",
+            "properties": {
+                "isPremium": {
+                    "type": "boolean"
+                },
+                "premiumUntil": {
+                    "type": "string"
+                },
+                "subscription": {
+                    "$ref": "#/definitions/entity.AdminSubscription"
+                }
+            }
+        },
         "entity.Caption": {
             "type": "object",
             "properties": {
@@ -5662,7 +5760,7 @@ const docTemplate = `{
                 "items": {
                     "type": "array",
                     "items": {
-                        "$ref": "#/definitions/entity.User"
+                        "$ref": "#/definitions/entity.AdminUser"
                     }
                 },
                 "total": {

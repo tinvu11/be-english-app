@@ -1,0 +1,236 @@
+@startuml 02-video-learning
+title Video, phụ đề và nội dung học
+' Nguồn: migrations/*.up.sql, theo thứ tự tên; không truy cập database đang chạy.
+' Migration cuối: 20260930000001_seed_default_languages.up.sql
+left to right direction
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam nodesep 50
+skinparam ranksep 80
+skinparam linetype polyline
+skinparam wrapWidth 350
+
+package "Danh mục và bản dịch" #E8F5E9 {
+  class "languages" as languages <<table>> {
+    {field} id : INT <<PK, IDENTITY>> [NOT NULL]
+    {field} code : VARCHAR(10) <<UQ>> [NOT NULL]
+    {field} name : VARCHAR(50) [NOT NULL]
+    {field} is_active : BOOLEAN [NOT NULL] = TRUE
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} flag_emoji : VARCHAR(16) [NOT NULL]
+    {field} is_learnable : BOOLEAN [NOT NULL] = FALSE
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (code)
+  }
+  class "levels" as levels <<table>> {
+    {field} id : INT <<PK, IDENTITY>> [NOT NULL]
+    {field} code : VARCHAR(20) [NOT NULL]
+    {field} language_id : INT <<FK>> [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_level_code_language: UNIQUE (code, language_id)
+    {field} uq_levels_id_language: UNIQUE (id, language_id)
+  }
+  class "topics" as topics <<table>> {
+    {field} id : INT <<PK, IDENTITY>> [NOT NULL]
+    {field} slug : VARCHAR(100) <<UQ>> [NOT NULL]
+    {field} icon_url : TEXT [NULL]
+    {field} is_active : BOOLEAN [NOT NULL] = TRUE
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (slug)
+  }
+  class "channels" as channels <<table>> {
+    {field} id : INT <<PK, IDENTITY>> [NOT NULL]
+    {field} channel_youtube_id : VARCHAR(100) <<UQ>> [NOT NULL]
+    {field} channel_name : VARCHAR(150) [NOT NULL]
+    {field} avatar_url : TEXT [NULL]
+    {field} is_active : BOOLEAN [NOT NULL] = TRUE
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (channel_youtube_id)
+  }
+}
+
+package "Video và nội dung học" #FFF3E0 {
+  class "videos" as videos <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} title : VARCHAR(255) [NOT NULL]
+    {field} youtube_id : VARCHAR(50) <<UQ>> [NOT NULL]
+    {field} thumbnail_url : TEXT [NULL]
+    {field} duration_seconds : INT [NOT NULL] = 0
+    {field} status : VARCHAR(20) [NOT NULL] = 'published'
+    {field} language_id : INT <<FK>> [NOT NULL]
+    {field} level_id : INT <<FK>> [NULL]
+    {field} channel_id : INT <<FK>> [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} updated_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} is_system : BOOLEAN [NOT NULL] = TRUE
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (youtube_id)
+    {field} duration_seconds: CHECK (duration_seconds >= 0)
+    {field} chk_video_status: CHECK (status IN ('draft', 'published', 'archived'))
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_videos_lang_level (language_id, level_id, status)
+    {field} INDEX idx_videos_channel (channel_id)
+  }
+  class "video_topics" as video_topics <<table>> {
+    {field} video_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} topic_id : INT <<PK, FK>> [NOT NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (video_id, topic_id)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_video_topics_topic_id (topic_id)
+  }
+  class "video_captions" as video_captions <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} sentence_order : INT [NOT NULL]
+    {field} start_time_ms : BIGINT [NOT NULL]
+    {field} end_time_ms : BIGINT [NOT NULL]
+    {field} content : TEXT [NOT NULL]
+    {field} pinyin_or_furigana : TEXT [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_video_sentence_order: UNIQUE (video_id, sentence_order)
+    {field} uq_video_captions_id_video: UNIQUE (id, video_id)
+    {field} sentence_order: CHECK (sentence_order >= 0)
+    {field} start_time_ms: CHECK (start_time_ms >= 0)
+    {field} content: CHECK (length(trim(content)) > 0)
+    {field} chk_caption_time: CHECK (end_time_ms >= start_time_ms)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_video_captions_video_order (video_id, sentence_order)
+  }
+  class "caption_translations" as caption_translations <<table>> {
+    {field} caption_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} language_id : INT <<PK, FK>> [NOT NULL]
+    {field} translated_text : TEXT [NOT NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (caption_id, language_id)
+    {field} translated_text: CHECK (length(trim(translated_text)) > 0)
+  }
+  class "video_summaries" as video_summaries <<table>> {
+    {field} video_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} language_id : INT <<PK, FK>> [NOT NULL]
+    {field} content : TEXT [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} updated_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (video_id, language_id)
+    {field} content: CHECK (length(trim(content)) > 0)
+  }
+  class "video_quizzes" as video_quizzes <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} display_order : INT [NOT NULL]
+    {field} question : TEXT [NOT NULL]
+    {field} correct_option : INT [NOT NULL]
+    {field} explanation : TEXT [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (video_id, display_order)
+    {field} display_order: CHECK (display_order >= 1)
+    {field} question: CHECK (length(trim(question)) > 0)
+    {field} correct_option: CHECK (correct_option BETWEEN 0 AND 3)
+    {field} explanation: CHECK (length(trim(explanation)) > 0)
+  }
+  class "video_quiz_options" as video_quiz_options <<table>> {
+    {field} quiz_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} display_order : INT <<PK>> [NOT NULL]
+    {field} content : TEXT [NOT NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (quiz_id, display_order)
+    {field} display_order: CHECK (display_order BETWEEN 0 AND 3)
+    {field} content: CHECK (length(trim(content)) > 0)
+  }
+  class "video_dictionary_entries" as video_dictionary_entries <<table>> {
+    {field} video_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} target_language_id : INT <<PK, FK>> [NOT NULL]
+    {field} dictionary_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} display_order : INT [NOT NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (video_id, target_language_id, dictionary_id)
+    {field} UNIQUE (video_id, target_language_id, display_order)
+    {field} display_order: CHECK (display_order >= 1)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_video_dictionary_entries_dictionary (dictionary_id)
+  }
+}
+
+package "Từ điển và từ vựng" #F3E5F5 {
+  class "dictionary" as dictionary <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} word : VARCHAR(150) [NOT NULL]
+    {field} source_language_id : INT <<FK>> [NULL]
+    {field} target_language_id : INT <<FK>> [NULL]
+    {field} phonetic_or_pinyin : VARCHAR(150) [NULL]
+    {field} part_of_speech : VARCHAR(50) [NULL]
+    {field} meaning : TEXT [NOT NULL]
+    {field} example_1_sentence : TEXT [NULL]
+    {field} example_1_translation : TEXT [NULL]
+    {field} example_2_sentence : TEXT [NULL]
+    {field} example_2_translation : TEXT [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} audio_url : TEXT [NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_dictionary_word_lang: UNIQUE NULLS NOT DISTINCT (word, source_language_id, target_language_id)
+    {field} word: CHECK (length(trim(word)) > 0)
+    {field} meaning: CHECK (length(trim(meaning)) > 0)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_dictionary_search (word, source_language_id, target_language_id)
+  }
+}
+
+languages "1" <-- "0..*" levels : language_id -> (id)\nON DELETE CASCADE
+languages "1" <-- "0..*" videos : language_id -> (id)\nON DELETE RESTRICT
+channels "0..1" <-- "0..*" videos : channel_id -> (id)\nON DELETE RESTRICT
+levels "0..1" <-- "0..*" videos : level_id, language_id -> (id, language_id)\nON DELETE NO ACTION
+videos "1" <-- "0..*" video_topics : video_id -> (id)\nON DELETE CASCADE
+topics "1" <-- "0..*" video_topics : topic_id -> (id)\nON DELETE RESTRICT
+videos "1" <-- "0..*" video_captions : video_id -> (id)\nON DELETE CASCADE
+video_captions "1" <-- "0..*" caption_translations : caption_id -> (id)\nON DELETE CASCADE
+languages "1" <-- "0..*" caption_translations : language_id -> (id)\nON DELETE CASCADE
+videos "1" <-- "0..*" video_summaries : video_id -> (id)\nON DELETE CASCADE
+languages "1" <-- "0..*" video_summaries : language_id -> (id)\nON DELETE CASCADE
+videos "1" <-- "0..*" video_quizzes : video_id -> (id)\nON DELETE CASCADE
+video_quizzes "1" <-- "0..*" video_quiz_options : quiz_id -> (id)\nON DELETE CASCADE
+videos "1" <-- "0..*" video_dictionary_entries : video_id -> (id)\nON DELETE CASCADE
+languages "1" <-- "0..*" video_dictionary_entries : target_language_id -> (id)\nON DELETE CASCADE
+dictionary "1" <-- "0..*" video_dictionary_entries : dictionary_id -> (id)\nON DELETE CASCADE
+languages "0..1" <-- "0..*" dictionary : source_language_id -> (id)\nON DELETE RESTRICT
+languages "0..1" <-- "0..*" dictionary : target_language_id -> (id)\nON DELETE RESTRICT
+
+note bottom of video_captions
+  Trigger AFTER INSERT / UPDATE / DELETE:
+  invalidate_video_learning_content() xóa nội dung
+  video_summaries, video_quizzes, video_dictionary_entries
+  của COALESCE(NEW.video_id, OLD.video_id).
+end note
+
+legend left
+  Một class tương ứng một bảng PostgreSQL.
+  PK: khóa chính; FK: khóa ngoại; UQ: duy nhất.
+  IDENTITY: GENERATED ALWAYS AS IDENTITY.
+  [NULL] / [NOT NULL]: khả năng nhận giá trị NULL.
+  Mỗi mũi tên là một FK thực tế, kể cả FK ghép.
+  1 / 0..1: số bản ghi cha cho mỗi bản ghi con.
+  0..*: số bản ghi con cho mỗi bản ghi cha.
+  ON DELETE là hành vi xóa ở database.
+  NO ACTION là mặc định khi SQL không ghi ON DELETE.
+  UNIQUE NULLS NOT DISTINCT: NULL được coi là bằng nhau.
+  Phần chỉ mục bổ sung không lặp lại index tự sinh bởi PK/UQ.
+endlegend
+@enduml

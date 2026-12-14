@@ -164,7 +164,7 @@ func (adminUsersStub) ListUsers(_ context.Context, filter entity.UserFilter) (en
 	if filter.Role != "" && filter.Role != entity.RoleUser && filter.Role != entity.RoleAdmin {
 		return entity.UserList{}, entity.ErrInvalidUserFilter
 	}
-	return entity.UserList{Items: []entity.User{}, Total: 0}, nil
+	return entity.UserList{Items: []entity.AdminUser{}, Total: 0}, nil
 }
 
 func (adminUsersStub) SetUserActive(_ context.Context, _, userID string, active bool) (entity.User, error) {
@@ -469,6 +469,8 @@ func TestAdminUsers(t *testing.T) {
 	}{
 		{name: "list", method: http.MethodGet, path: "/v1/admin/users?search=test&role=user&is_active=true&limit=20&offset=0", status: http.StatusOK},
 		{name: "invalid filter", method: http.MethodGet, path: "/v1/admin/users?role=owner", status: http.StatusBadRequest},
+		{name: "premium filter", method: http.MethodGet, path: "/v1/admin/users?is_premium=true", status: http.StatusOK},
+		{name: "invalid premium filter", method: http.MethodGet, path: "/v1/admin/users?is_premium=unknown", status: http.StatusBadRequest},
 		{name: "lock", method: http.MethodPatch, path: "/v1/admin/users/" + targetID + "/status", body: `{"isActive":false}`, status: http.StatusOK},
 		{name: "promote", method: http.MethodPatch, path: "/v1/admin/users/" + targetID + "/role", body: `{"role":"admin"}`, status: http.StatusOK},
 	}

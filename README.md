@@ -112,6 +112,20 @@ After configuration changes, recreate the app container:
 docker compose up -d --no-deps --force-recreate app
 ```
 
+### AI API benchmarks
+
+Measure DeepSeek caption translation, Groq Whisper transcription, and Azure
+pronunciation assessment without starting the backend or database:
+
+```sh
+go run ./cmd/ai-benchmark -provider=deepseek -requests=10 -warmup=1
+```
+
+The command loads `.env`, prints latency percentiles/error rate/throughput, and
+writes a JSON report to `.tmp/ai-benchmark.json`. These are real, potentially
+billable API calls. See [AI benchmark guide](docs/ai-benchmark.md) for audio input,
+all-provider runs, concurrency, retries, and metric definitions.
+
 ### Azure Speech for shadowing
 
 Set `AZURE_SPEECH_ENDPOINT` and `AZURE_SPEECH_KEY` in the server's `.env`.

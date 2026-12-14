@@ -1,0 +1,359 @@
+@startuml 10-config-runtime
+' Generated from Go AST; reviewed against internal/app/app.go and SQL migrations.
+title Cau hinh, composition containers va ha tang runtime
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype polyline
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classFontSize 13
+skinparam nodesep 35
+skinparam ranksep 55
+hide circle
+package "config" as P_config #EEEEEE {
+  class "Config" as T_config_Config {
+  {field} + App : app
+  {field} + HTTP : http
+  {field} + Log : log
+  {field} + PG : pg
+  {field} + Firebase : firebase
+  {field} + Metrics : metrics
+  {field} + Swagger : swagger
+  {field} + Tracing : tracing
+  {field} + YTDLP : ytdlp
+  {field} + YouTube : youtube
+  {field} + DeepSeek : deepseek
+  {field} + Groq : groq
+  {field} + AzureSpeech : azureSpeech
+  {field} + Quota : quota
+  {field} + IAP : iap
+  }
+  class "app" as T_config_app {
+  {field} + Name : string
+  {field} + Version : string
+  }
+  class "azureSpeech" as T_config_azureSpeech {
+  {field} + Endpoint : string
+  {field} + APIKey : string
+  {field} + TimeoutSeconds : int
+  }
+  class "deepseek" as T_config_deepseek {
+  {field} + BaseURL : string
+  {field} + APIKey : string
+  {field} + Model : string
+  {field} + TimeoutSeconds : int
+  {field} + MaxBatchItems : int
+  {field} + MaxRetries : int
+  }
+  class "firebase" as T_config_firebase {
+  {field} + ProjectID : string
+  {field} + CredentialsFile : string
+  }
+  class "groq" as T_config_groq {
+  {field} + BaseURL : string
+  {field} + APIKey : string
+  {field} + Model : string
+  {field} + TimeoutSeconds : int
+  }
+  class "http" as T_config_http {
+  {field} + Port : string
+  {field} + UsePreforkMode : bool
+  }
+  class "iap" as T_config_iap {
+  {field} + Enabled : bool
+  {field} + RestorePolicy : string
+  {field} + TimeoutSeconds : int
+  {field} + GooglePackageName : string
+  {field} + GoogleCredentialsFile : string
+  }
+  class "log" as T_config_log {
+  {field} + Level : string
+  }
+  class "metrics" as T_config_metrics {
+  {field} + Enabled : bool
+  }
+  class "pg" as T_config_pg {
+  {field} + PoolMax : int
+  {field} + URL : string
+  }
+  class "quota" as T_config_quota {
+  {field} + YouTubeImportDailyLimit : int
+  {field} + ShadowingAssessmentDailyLimit : int
+  }
+  class "swagger" as T_config_swagger {
+  {field} + Enabled : bool
+  }
+  class "tracing" as T_config_tracing {
+  {field} + Enabled : bool
+  {field} + OTLPEndpoint : string
+  {field} + OTLPInsecure : bool
+  {field} + SampleRate : float64
+  }
+  class "youtube" as T_config_youtube {
+  {field} + APIKey : string
+  }
+  class "ytdlp" as T_config_ytdlp {
+  {field} + BinaryPath : string
+  {field} + TimeoutSeconds : int
+  {field} + MaxFileMB : int64
+  {field} + POTServerURL : string
+  {field} + CookiesFile : string
+  }
+}
+package "internal/app" as P_internal_app #EEEEEE {
+  class "servers" as T_internal_app_servers {
+  {field} - http : *httpserver.Server
+  --
+  {method} - startServers()
+  {method} - waitForShutdown(l logger.Interface)
+  {method} - shutdownServers(l logger.Interface)
+  }
+  class "useCases" as T_internal_app_useCases {
+  {field} - dashboard : usecase.Dashboard
+  {field} - user : usecase.User
+  {field} - language : usecase.Language
+  {field} - level : usecase.Level
+  {field} - topic : usecase.Topic
+  {field} - channel : usecase.Channel
+  {field} - adminUser : usecase.AdminUser
+  {field} - video : usecase.Video
+  {field} - caption : usecase.Caption
+  {field} - vocabulary : usecase.Vocabulary
+  {field} - learning : usecase.LearningContent
+  {field} - shadowing : usecase.Shadowing
+  {field} - iap : usecase.IAP
+  }
+}
+package "internal/usecase" as P_internal_usecase #FFF3D9 {
+  interface "AdminUser" as T_internal_usecase_AdminUser {
+  {method} + ListUsers(ctx context.Context, filter entity.UserFilter) (entity.UserList, error)
+  {method} + SetUserActive(ctx context.Context, actorID, userID string, isActive bool) (entity.User, error)
+  {method} + SetUserRole(ctx context.Context, actorID, userID, role string) (entity.User, error)
+  }
+  interface "Caption" as T_internal_usecase_Caption {
+  {method} + ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+  {method} + CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + ImportSRT(ctx context.Context, videoID int64, original []byte, translations []entity.SRTTranslationFile) ([]entity.Caption, error)
+  {method} + ImportFromYouTube(ctx context.Context, videoID int64, languageCode, mode string) (entity.YouTubeCaptionImportResult, error)
+  {method} + ImportFromAudio(ctx context.Context, videoID int64, audio []byte, filename, languageCode, mode string) (entity.YouTubeCaptionImportResult, error)
+  {method} + GetOriginalCaptions(ctx context.Context, videoID int64) (entity.VideoCaptions, error)
+  {method} + GetTranslatedCaptions(ctx context.Context, userID string, videoID int64) (entity.VideoCaptions, error)
+  {method} + TranslateCaptions(ctx context.Context, videoID int64, targetLanguageID int, mode string) (entity.CaptionTranslationResult, error)
+  {method} + UpdateCaption(ctx context.Context, videoID, captionID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + DeleteCaption(ctx context.Context, videoID, captionID int64) error
+  }
+  interface "Channel" as T_internal_usecase_Channel {
+  {method} + ListChannels(ctx context.Context) ([]entity.Channel, error)
+  {method} + CreateChannel(ctx context.Context, channel entity.Channel) (entity.Channel, error)
+  {method} + UpdateChannel(ctx context.Context, id int, channel entity.Channel) (entity.Channel, error)
+  {method} + DeleteChannel(ctx context.Context, id int) error
+  }
+  interface "Dashboard" as T_internal_usecase_Dashboard {
+  {method} + GetDashboard(ctx context.Context, days int) (entity.Dashboard, error)
+  }
+  interface "IAP" as T_internal_usecase_IAP {
+  {method} + VerifyPurchase(ctx context.Context, userID string, input entity.VerifyPurchaseInput) (entity.IAPStatus, error)
+  {method} + GetStatus(ctx context.Context, userID string) (entity.IAPStatus, error)
+  {method} + HandleGoogleWebhook(ctx context.Context, body []byte) error
+  }
+  interface "Language" as T_internal_usecase_Language {
+  {method} + ListLanguages(ctx context.Context) ([]entity.Language, error)
+  {method} + CreateLanguage(ctx context.Context, code, name, flagEmoji string, isLearnable bool) (entity.Language, error)
+  {method} + UpdateLanguage(ctx context.Context, id int, name, flagEmoji string, isActive, isLearnable bool) (entity.Language, error)
+  }
+  interface "LearningContent" as T_internal_usecase_LearningContent {
+  {method} + GetForUser(ctx context.Context, userID string, videoID int64) (entity.VideoLearningContent, error)
+  }
+  interface "Level" as T_internal_usecase_Level {
+  {method} + ListLevels(ctx context.Context, languageID *int) ([]entity.Level, error)
+  {method} + CreateLevel(ctx context.Context, level entity.Level) (entity.Level, error)
+  {method} + UpdateLevel(ctx context.Context, id int, level entity.Level) (entity.Level, error)
+  {method} + DeleteLevel(ctx context.Context, id int) error
+  }
+  interface "Shadowing" as T_internal_usecase_Shadowing {
+  {method} + Assess(ctx context.Context, userID string, videoID, captionID int64, audio []byte, contentType, locale string) (entity.ShadowingAttempt, error)
+  {method} + ListAttempts(ctx context.Context, userID string, videoID, captionID int64) (entity.ShadowingAttemptList, error)
+  }
+  interface "Topic" as T_internal_usecase_Topic {
+  {method} + ListTopics(ctx context.Context) ([]entity.Topic, error)
+  {method} + CreateTopic(ctx context.Context, topic entity.Topic) (entity.Topic, error)
+  {method} + UpdateTopic(ctx context.Context, id int, topic entity.Topic) (entity.Topic, error)
+  {method} + SetTopicActive(ctx context.Context, id int, isActive bool) (entity.Topic, error)
+  {method} + DeleteTopic(ctx context.Context, id int) error
+  }
+  interface "User" as T_internal_usecase_User {
+  {method} + Authenticate(ctx context.Context, identity entity.AuthIdentity) (entity.User, error)
+  {method} + Register(ctx context.Context, username, email, password string) (entity.User, error)
+  {method} + Login(ctx context.Context, email, password string) (string, error)
+  {method} + GetUser(ctx context.Context, userID string) (entity.User, error)
+  {method} + UpdateLanguages(ctx context.Context, userID string, nativeLanguageID, targetLanguageID int) (entity.User, error)
+  {method} + ListWatchHistory(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + GetWatchHistory(ctx context.Context, userID string, videoID int64) (entity.UserVideo, bool, error)
+  {method} + GetVideoState(ctx context.Context, userID string, videoID int64) (entity.VideoState, error)
+  {method} + ListWatchLater(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + UpsertWatchHistory(ctx context.Context, userID string, videoID int64, lastPositionSeconds int) error
+  {method} + RemoveWatchHistory(ctx context.Context, userID string, videoID int64) error
+  {method} + SaveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + RemoveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + CompleteDictation(ctx context.Context, userID string, videoID, captionID int64) (entity.DictationProgress, error)
+  {method} + ListCompletedDictations(ctx context.Context, userID string, videoID int64) (entity.DictationProgressList, error)
+  }
+  interface "Video" as T_internal_usecase_Video {
+  {method} + ListVideos(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} + GetVideo(ctx context.Context, id int64) (entity.Video, error)
+  {method} + PreviewYouTubeVideo(ctx context.Context, youtubeURLOrID string) (entity.YouTubeVideoPreview, error)
+  {method} + AddUserYouTubeVideo(ctx context.Context, userID, youtubeURLOrID string) (entity.Video, bool, error)
+  {method} + ListUserVideos(ctx context.Context, userID string, limit, offset int) (entity.VideoList, error)
+  {method} + RemoveUserVideo(ctx context.Context, userID string, videoID int64) error
+  {method} + CreateVideo(ctx context.Context, input entity.VideoInput) (entity.Video, error)
+  {method} + UpdateVideo(ctx context.Context, id int64, input entity.VideoInput) (entity.Video, error)
+  {method} + TransitionVideoStatus(ctx context.Context, id int64, status string) (entity.Video, error)
+  {method} + DeleteVideo(ctx context.Context, id int64) error
+  }
+  interface "Vocabulary" as T_internal_usecase_Vocabulary {
+  {method} + TranslateWord(ctx context.Context, userID, word string) (entity.VocabularyLookupResult, error)
+  {method} + GetOverview(ctx context.Context, userID string) (entity.VocabularyOverview, error)
+  {method} + CreateSet(ctx context.Context, userID, title, colorHex string) (entity.VocabularySet, error)
+  {method} + ListSets(ctx context.Context, userID string) ([]entity.VocabularySet, error)
+  {method} + UpdateSet(ctx context.Context, userID string, id int64, title, colorHex string) (entity.VocabularySet, error)
+  {method} + DeleteSet(ctx context.Context, userID string, id int64) error
+  {method} + CreateUserVocabulary(ctx context.Context, userID string, input entity.UserVocabularyInput) (entity.UserVocabulary, error)
+  {method} + ListUserVocabularies(ctx context.Context, userID string, filter entity.UserVocabularyFilter) ([]entity.UserVocabulary, error)
+  {method} + ListUnlearnedVocabularies(ctx context.Context, userID string, filter entity.UnlearnedVocabularyFilter) ([]entity.UserVocabulary, error)
+  {method} + UpdateUserVocabulary(ctx context.Context, userID string, id int64, input entity.UserVocabularyUpdate) (entity.UserVocabulary, error)
+  {method} + DeleteUserVocabulary(ctx context.Context, userID string, id int64) error
+  }
+}
+package "pkg/firebaseauth" as P_pkg_firebaseauth #EEEEEE {
+  class "Verifier" as T_pkg_firebaseauth_Verifier {
+  {field} - client : *auth.Client
+  --
+  {method} + Verify(ctx context.Context, idToken string) (entity.AuthIdentity, error)
+  }
+}
+package "pkg/httpserver" as P_pkg_httpserver #EEEEEE {
+  class "Option" as T_pkg_httpserver_Option <<Go type>> {
+  {field} underlying : func(*Server)
+  }
+  class "Server" as T_pkg_httpserver_Server {
+  {field} - ctx : context.Context
+  {field} - eg : *errgroup.Group
+  {field} + App : *fiber.App
+  {field} - notify : chan error
+  {field} - address : string
+  {field} - prefork : bool
+  {field} - readTimeout : time.Duration
+  {field} - writeTimeout : time.Duration
+  {field} - shutdownTimeout : time.Duration
+  {field} - logger : logger.Interface
+  --
+  {method} + Start()
+  {method} + Notify() <-chan error
+  {method} + Shutdown() error
+  }
+}
+package "pkg/jwt" as P_pkg_jwt #EEEEEE {
+  class "Manager" as T_pkg_jwt_Manager {
+  {field} - secret : string
+  {field} - duration : time.Duration
+  --
+  {method} + GenerateToken(userID string) (string, error)
+  {method} + ParseToken(tokenString string) (string, error)
+  }
+}
+package "pkg/logger" as P_pkg_logger #EEEEEE {
+  interface "Interface" as T_pkg_logger_Interface {
+  {method} + Debug(message any, args ...any)
+  {method} + Info(message string, args ...any)
+  {method} + Warn(message string, args ...any)
+  {method} + Error(message any, args ...any)
+  {method} + Fatal(message any, args ...any)
+  }
+  class "Logger" as T_pkg_logger_Logger {
+  {field} - logger : *zerolog.Logger
+  --
+  {method} + Debug(message any, args ...any)
+  {method} + Info(message string, args ...any)
+  {method} + Warn(message string, args ...any)
+  {method} + Error(message any, args ...any)
+  {method} + Fatal(message any, args ...any)
+  {method} - log(level zerolog.Level, message string, args ...any)
+  {method} - msg(level zerolog.Level, message any, args ...any)
+  }
+}
+package "pkg/postgres" as P_pkg_postgres #EEEEEE {
+  class "Option" as T_pkg_postgres_Option <<Go type>> {
+  {field} underlying : func(*Postgres)
+  }
+  class "Postgres" as T_pkg_postgres_Postgres {
+  {field} - maxPoolSize : int
+  {field} - connAttempts : int
+  {field} - connTimeout : time.Duration
+  {field} + Builder : squirrel.StatementBuilderType
+  {field} + Pool : *pgxpool.Pool
+  --
+  {method} + Close()
+  }
+}
+package "pkg/tracing" as P_pkg_tracing #EEEEEE {
+  class "Config" as T_pkg_tracing_Config {
+  {field} + Enabled : bool
+  {field} + ServiceName : string
+  {field} + Version : string
+  {field} + Endpoint : string
+  {field} + Insecure : bool
+  {field} + SampleRate : float64
+  }
+  class "ShutdownFunc" as T_pkg_tracing_ShutdownFunc <<Go type>> {
+  {field} underlying : func(context.Context) error
+  }
+}
+T_config_Config --> "1" T_config_app : App
+T_config_Config --> "1" T_config_azureSpeech : AzureSpeech
+T_config_Config --> "1" T_config_deepseek : DeepSeek
+T_config_Config --> "1" T_config_firebase : Firebase
+T_config_Config --> "1" T_config_groq : Groq
+T_config_Config --> "1" T_config_http : HTTP
+T_config_Config --> "1" T_config_iap : IAP
+T_config_Config --> "1" T_config_log : Log
+T_config_Config --> "1" T_config_metrics : Metrics
+T_config_Config --> "1" T_config_pg : PG
+T_config_Config --> "1" T_config_quota : Quota
+T_config_Config --> "1" T_config_swagger : Swagger
+T_config_Config --> "1" T_config_tracing : Tracing
+T_config_Config --> "1" T_config_youtube : YouTube
+T_config_Config --> "1" T_config_ytdlp : YTDLP
+T_internal_app_servers --> "0..1" T_pkg_httpserver_Server : http
+T_internal_app_servers ..> T_pkg_logger_Interface : parameter / result
+T_internal_app_useCases --> T_internal_usecase_AdminUser : adminUser
+T_internal_app_useCases --> T_internal_usecase_Caption : caption
+T_internal_app_useCases --> T_internal_usecase_Channel : channel
+T_internal_app_useCases --> T_internal_usecase_Dashboard : dashboard
+T_internal_app_useCases --> T_internal_usecase_IAP : iap
+T_internal_app_useCases --> T_internal_usecase_Language : language
+T_internal_app_useCases --> T_internal_usecase_LearningContent : learning
+T_internal_app_useCases --> T_internal_usecase_Level : level
+T_internal_app_useCases --> T_internal_usecase_Shadowing : shadowing
+T_internal_app_useCases --> T_internal_usecase_Topic : topic
+T_internal_app_useCases --> T_internal_usecase_User : user
+T_internal_app_useCases --> T_internal_usecase_Video : video
+T_internal_app_useCases --> T_internal_usecase_Vocabulary : vocabulary
+T_pkg_httpserver_Server --> T_pkg_logger_Interface : logger
+T_pkg_logger_Logger ..|> T_pkg_logger_Interface
+note as scope_note
+Run / initUseCases / initServers / New are package-level functions, so they are not class methods.
+Configuration fields show names and types only; no runtime credential values are included.
+pkg/jwt.Manager exists in the source; the active authentication wiring uses Firebase.
+end note
+legend left
+  + exported (Go) / - unexported (Go)
+  --> field / injected dependency / embedding
+  ..|> implicit interface implementation
+  ..> parameter, result or named type
+  Dashed green arrow: ID / SQL association
+  Go embedding does not mean class inheritance.
+endlegend
+@enduml

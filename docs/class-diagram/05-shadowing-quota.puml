@@ -1,0 +1,246 @@
+@startuml 05-shadowing-quota
+' Generated from Go AST; reviewed against internal/app/app.go and SQL migrations.
+title Cham phat am va han muc su dung
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype polyline
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classFontSize 13
+skinparam nodesep 35
+skinparam ranksep 55
+hide circle
+package "internal/entity" as P_internal_entity #E7F3E8 {
+  class "FeatureKey" as T_internal_entity_FeatureKey <<Go type>> {
+  {static} {field} + FeatureYouTubeImport = "youtube_import"
+  {static} {field} + FeatureShadowingAssessment = "shadowing_assessment"
+  {field} underlying : string
+  --
+  {method} + Valid() bool
+  }
+  class "PronunciationAssessment" as T_internal_entity_PronunciationAssessment <<entity>> {
+  {field} + Provider : string
+  {field} + AccuracyScore : float64
+  {field} + FluencyScore : float64
+  {field} + CompletenessScore : float64
+  {field} + PronunciationScore : float64
+  {field} + ProsodyScore : *float64
+  {field} + DurationMS : int64
+  {field} + Words : []ShadowingWordResult
+  {field} + ProviderResponse : json.RawMessage
+  }
+  class "PronunciationAssessmentInput" as T_internal_entity_PronunciationAssessmentInput <<entity>> {
+  {field} + Audio : []byte
+  {field} + ContentType : string
+  {field} + ReferenceText : string
+  {field} + Locale : string
+  }
+  class "QuotaExceededError" as T_internal_entity_QuotaExceededError <<entity>> {
+  {field} + Status : QuotaStatus
+  --
+  {method} + Error() string
+  {method} + Unwrap() error
+  }
+  class "QuotaStatus" as T_internal_entity_QuotaStatus <<entity>> {
+  {field} + Feature : FeatureKey
+  {field} + Limit : int
+  {field} + Used : int
+  {field} + Remaining : int
+  {field} + ResetAt : time.Time
+  {field} + Unlimited : bool
+  }
+  class "ShadowingAttempt" as T_internal_entity_ShadowingAttempt <<entity>> {
+  {field} + ID : int64
+  {field} + VideoID : int64
+  {field} + CaptionID : int64
+  {field} + Provider : string
+  {field} + Locale : string
+  {field} + ReferenceText : string
+  {field} + AccuracyScore : float64
+  {field} + FluencyScore : float64
+  {field} + CompletenessScore : float64
+  {field} + PronunciationScore : float64
+  {field} + ProsodyScore : *float64
+  {field} + DurationMS : int64
+  {field} + Passed : bool
+  {field} + Words : []ShadowingWordResult
+  {field} + CreatedAt : time.Time
+  {field} + ProviderResponse : json.RawMessage
+  }
+  class "ShadowingAttemptList" as T_internal_entity_ShadowingAttemptList <<entity>> {
+  {field} + Items : []ShadowingAttempt
+  {field} + Total : int
+  }
+  class "ShadowingPrompt" as T_internal_entity_ShadowingPrompt <<entity>> {
+  {field} + VideoID : int64
+  {field} + CaptionID : int64
+  {field} + ReferenceText : string
+  {field} + LanguageCode : string
+  }
+  class "ShadowingWordResult" as T_internal_entity_ShadowingWordResult <<entity>> {
+  {field} + Order : int
+  {field} + Word : string
+  {field} + AccuracyScore : float64
+  {field} + ErrorType : string
+  {field} + Phonemes : json.RawMessage
+  }
+  class "User" as T_internal_entity_User <<entity>> {
+  {field} + ID : string
+  {field} + FirebaseUID : string
+  {field} + Username : string
+  {field} + Email : string
+  {field} + Role : string
+  {field} + AvatarURL : string
+  {field} + NativeLanguageID : *int
+  {field} + TargetLanguageID : *int
+  {field} + IsActive : bool
+  {field} + PremiumUntil : *time.Time
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+}
+package "internal/gateway" as P_internal_gateway #E0F3F5 {
+  interface "PronunciationAssessor" as T_internal_gateway_PronunciationAssessor {
+  {method} + Assess(ctx context.Context, input entity.PronunciationAssessmentInput) (entity.PronunciationAssessment, error)
+  }
+}
+package "internal/gateway/azure" as P_internal_gateway_azure #E0F3F5 {
+  class "Client" as T_internal_gateway_azure_Client {
+  {field} - config : Config
+  {field} - http : *http.Client
+  --
+  {method} + Assess(ctx context.Context, input entity.PronunciationAssessmentInput) (entity.PronunciationAssessment, error)
+  }
+  class "Config" as T_internal_gateway_azure_Config {
+  {field} + Endpoint : string
+  {field} + APIKey : string
+  }
+}
+package "internal/repo" as P_internal_repo #F5E7F6 {
+  interface "QuotaRepo" as T_internal_repo_QuotaRepo {
+  {method} + Consume(ctx context.Context, userID string, feature entity.FeatureKey, windowStart time.Time, limit int) (int, bool, error)
+  }
+  interface "ShadowingRepo" as T_internal_repo_ShadowingRepo {
+  {method} + GetPrompt(ctx context.Context, videoID, captionID int64) (entity.ShadowingPrompt, error)
+  {method} + SaveAttempt(ctx context.Context, userID string, prompt entity.ShadowingPrompt, assessment entity.PronunciationAssessment) (entity.ShadowingAttempt, error)
+  {method} + ListAttempts(ctx context.Context, userID string, videoID, captionID int64) (entity.ShadowingAttemptList, error)
+  }
+}
+package "internal/repo/persistent/quota" as P_internal_repo_persistent_quota #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_quota_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + Consume(ctx context.Context, userID string, feature entity.FeatureKey, windowStart time.Time, limit int) ( used int, allowed bool, err error, )
+  }
+}
+package "internal/repo/persistent/shadowing" as P_internal_repo_persistent_shadowing #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_shadowing_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + GetPrompt(ctx context.Context, videoID, captionID int64) (entity.ShadowingPrompt, error)
+  {method} + SaveAttempt(ctx context.Context, userID string, prompt entity.ShadowingPrompt, assessment entity.PronunciationAssessment) (entity.ShadowingAttempt, error)
+  {method} + ListAttempts(ctx context.Context, userID string, videoID, captionID int64) (entity.ShadowingAttemptList, error)
+  }
+}
+package "internal/usecase" as P_internal_usecase #FFF3D9 {
+  interface "Quota" as T_internal_usecase_Quota {
+  {method} + Consume(ctx context.Context, userID string, feature entity.FeatureKey) (entity.QuotaStatus, error)
+  }
+  interface "Shadowing" as T_internal_usecase_Shadowing {
+  {method} + Assess(ctx context.Context, userID string, videoID, captionID int64, audio []byte, contentType, locale string) (entity.ShadowingAttempt, error)
+  {method} + ListAttempts(ctx context.Context, userID string, videoID, captionID int64) (entity.ShadowingAttemptList, error)
+  }
+}
+package "internal/usecase/quota" as P_internal_usecase_quota #FFF3D9 {
+  class "Config" as T_internal_usecase_quota_Config {
+  {field} + YouTubeImportDailyLimit : int
+  {field} + ShadowingAssessmentDailyLimit : int
+  }
+  class "UseCase" as T_internal_usecase_quota_UseCase <<usecase>> {
+  {field} - repo : repo.QuotaRepo
+  {field} - users : UserReader
+  {field} - policies : map[entity.FeatureKey]int
+  {field} - now : func() time.Time
+  --
+  {method} + Consume(ctx context.Context, userID string, feature entity.FeatureKey) (entity.QuotaStatus, error)
+  {method} - resolveLimit(userID string, feature entity.FeatureKey) (int, error)
+  }
+  interface "UserReader" as T_internal_usecase_quota_UserReader {
+  {method} + GetByID(ctx context.Context, id string) (entity.User, error)
+  }
+}
+package "internal/usecase/shadowing" as P_internal_usecase_shadowing #FFF3D9 {
+  class "UseCase" as T_internal_usecase_shadowing_UseCase <<usecase>> {
+  {field} - repo : repo.ShadowingRepo
+  {field} - assessor : gateway.PronunciationAssessor
+  {field} - quota : usecase.Quota
+  --
+  {method} + Assess(ctx context.Context, userID string, videoID, captionID int64, audio []byte, contentType, locale string) (entity.ShadowingAttempt, error)
+  {method} + ListAttempts(ctx context.Context, userID string, videoID, captionID int64) (entity.ShadowingAttemptList, error)
+  }
+}
+package "pkg/postgres" as P_pkg_postgres #EEEEEE {
+  class "Postgres" as T_pkg_postgres_Postgres {
+  {field} - maxPoolSize : int
+  {field} - connAttempts : int
+  {field} - connTimeout : time.Duration
+  {field} + Builder : squirrel.StatementBuilderType
+  {field} + Pool : *pgxpool.Pool
+  --
+  {method} + Close()
+  }
+}
+T_internal_entity_PronunciationAssessment --> "0..*" T_internal_entity_ShadowingWordResult : Words
+T_internal_entity_QuotaExceededError --> "1" T_internal_entity_QuotaStatus : Status
+T_internal_entity_QuotaStatus ..> T_internal_entity_FeatureKey : Feature type
+T_internal_entity_ShadowingAttempt --> "0..*" T_internal_entity_ShadowingWordResult : Words
+T_internal_entity_ShadowingAttemptList --> "0..*" T_internal_entity_ShadowingAttempt : Items
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_ShadowingAttempt : shadowing_attempts.user_id
+T_internal_gateway_PronunciationAssessor ..> T_internal_entity_PronunciationAssessment : parameter / result
+T_internal_gateway_PronunciationAssessor ..> T_internal_entity_PronunciationAssessmentInput : parameter / result
+T_internal_gateway_azure_Client --> "1" T_internal_gateway_azure_Config : config
+T_internal_gateway_azure_Client ..> T_internal_entity_PronunciationAssessment : parameter / result
+T_internal_gateway_azure_Client ..> T_internal_entity_PronunciationAssessmentInput : parameter / result
+T_internal_gateway_azure_Client ..|> T_internal_gateway_PronunciationAssessor
+T_internal_repo_QuotaRepo ..> T_internal_entity_FeatureKey : parameter / result
+T_internal_repo_ShadowingRepo ..> T_internal_entity_PronunciationAssessment : parameter / result
+T_internal_repo_ShadowingRepo ..> T_internal_entity_ShadowingAttempt : parameter / result
+T_internal_repo_ShadowingRepo ..> T_internal_entity_ShadowingAttemptList : parameter / result
+T_internal_repo_ShadowingRepo ..> T_internal_entity_ShadowingPrompt : parameter / result
+T_internal_repo_persistent_quota_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_quota_Repo ..> T_internal_entity_FeatureKey : parameter / result
+T_internal_repo_persistent_quota_Repo ..|> T_internal_repo_QuotaRepo
+T_internal_repo_persistent_shadowing_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_shadowing_Repo ..> T_internal_entity_PronunciationAssessment : parameter / result
+T_internal_repo_persistent_shadowing_Repo ..> T_internal_entity_ShadowingAttempt : parameter / result
+T_internal_repo_persistent_shadowing_Repo ..> T_internal_entity_ShadowingAttemptList : parameter / result
+T_internal_repo_persistent_shadowing_Repo ..> T_internal_entity_ShadowingPrompt : parameter / result
+T_internal_repo_persistent_shadowing_Repo ..|> T_internal_repo_ShadowingRepo
+T_internal_usecase_Quota ..> T_internal_entity_FeatureKey : parameter / result
+T_internal_usecase_Quota ..> T_internal_entity_QuotaStatus : parameter / result
+T_internal_usecase_Shadowing ..> T_internal_entity_ShadowingAttempt : parameter / result
+T_internal_usecase_Shadowing ..> T_internal_entity_ShadowingAttemptList : parameter / result
+T_internal_usecase_quota_UseCase --> T_internal_repo_QuotaRepo : repo
+T_internal_usecase_quota_UseCase --> T_internal_usecase_quota_UserReader : users
+T_internal_usecase_quota_UseCase ..> T_internal_entity_FeatureKey : policies type
+T_internal_usecase_quota_UseCase ..> T_internal_entity_QuotaStatus : parameter / result
+T_internal_usecase_quota_UseCase ..|> T_internal_usecase_Quota
+T_internal_usecase_quota_UserReader ..> T_internal_entity_User : parameter / result
+T_internal_usecase_shadowing_UseCase --> T_internal_gateway_PronunciationAssessor : assessor
+T_internal_usecase_shadowing_UseCase --> T_internal_repo_ShadowingRepo : repo
+T_internal_usecase_shadowing_UseCase --> T_internal_usecase_Quota : quota
+T_internal_usecase_shadowing_UseCase ..> T_internal_entity_ShadowingAttempt : parameter / result
+T_internal_usecase_shadowing_UseCase ..> T_internal_entity_ShadowingAttemptList : parameter / result
+T_internal_usecase_shadowing_UseCase ..|> T_internal_usecase_Shadowing
+legend left
+  + exported (Go) / - unexported (Go)
+  --> field / injected dependency / embedding
+  ..|> implicit interface implementation
+  ..> parameter, result or named type
+  Dashed green arrow: ID / SQL association
+  Go embedding does not mean class inheritance.
+endlegend
+@enduml

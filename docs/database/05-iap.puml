@@ -1,0 +1,118 @@
+@startuml 05-iap
+title Mua hàng trong ứng dụng và thuê bao
+' Nguồn: migrations/*.up.sql, theo thứ tự tên; không truy cập database đang chạy.
+' Migration cuối: 20260930000001_seed_default_languages.up.sql
+left to right direction
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam nodesep 50
+skinparam ranksep 80
+skinparam linetype polyline
+skinparam wrapWidth 350
+
+package "Tài khoản và hạn mức" #E8F0FE {
+  class "users" as users <<table>> {
+    {field} id : UUID <<PK>> [NOT NULL]
+    {field} username : VARCHAR(255) [NOT NULL]
+    {field} email : VARCHAR(255) <<UQ>> [NOT NULL]
+    {field} password_hash : VARCHAR(255) [NULL]
+    {field} created_at : TIMESTAMP [NOT NULL] = now()
+    {field} updated_at : TIMESTAMP [NOT NULL] = now()
+    {field} firebase_uid : VARCHAR(128) [NULL]
+    {field} role : VARCHAR(50) [NOT NULL] = 'user'
+    {field} avatar_url : TEXT [NULL]
+    {field} native_language_id : INT <<FK>> [NULL]
+    {field} target_language_id : INT <<FK>> [NULL]
+    {field} is_active : BOOLEAN [NOT NULL] = TRUE
+    {field} premium_until : TIMESTAMPTZ [NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (email)
+    {field} role: CHECK (role IN ('user', 'admin'))
+    -- Chỉ mục bổ sung --
+    {field} UNIQUE INDEX users_firebase_uid_key (firebase_uid) WHERE firebase_uid IS NOT NULL
+    {field} INDEX idx_users_native_language (native_language_id)
+    {field} INDEX idx_users_target_language (target_language_id)
+    {field} INDEX idx_users_username (username)
+  }
+}
+
+package "Mua hàng và thuê bao" #FFFDE7 {
+  class "user_subscriptions" as user_subscriptions <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} platform : VARCHAR(20) [NOT NULL]
+    {field} product_id : VARCHAR(100) [NOT NULL]
+    {field} original_transaction_id : TEXT [NOT NULL]
+    {field} status : VARCHAR(20) [NOT NULL] = 'active'
+    {field} starts_at : TIMESTAMPTZ [NOT NULL]
+    {field} expires_at : TIMESTAMPTZ [NOT NULL]
+    {field} auto_renew : BOOLEAN [NOT NULL] = TRUE
+    {field} last_event_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} updated_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} platform: CHECK (platform IN ('ios', 'android'))
+    {field} status: CHECK (status IN ('active', 'expired', 'in_grace_period', 'cancelled'))
+    -- Chỉ mục bổ sung --
+    {field} UNIQUE INDEX uq_user_active_subscription (user_id) WHERE status IN ('active', 'in_grace_period')
+    {field} INDEX idx_user_subscriptions_original_transaction_id (original_transaction_id)
+    {field} INDEX idx_user_subscriptions_user_status_expires (user_id, status, expires_at)
+  }
+  class "iap_receipts" as iap_receipts <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} platform : VARCHAR(20) [NOT NULL]
+    {field} product_id : VARCHAR(100) [NOT NULL]
+    {field} transaction_id : TEXT <<UQ>> [NOT NULL]
+    {field} original_transaction_id : TEXT [NOT NULL]
+    {field} purchase_time : TIMESTAMPTZ [NOT NULL]
+    {field} expires_time : TIMESTAMPTZ [NOT NULL]
+    {field} raw_payload : JSONB [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (transaction_id)
+    {field} platform: CHECK (platform IN ('ios', 'android'))
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_iap_receipts_user_created_at (user_id, created_at DESC)
+  }
+  class "iap_webhook_events" as iap_webhook_events <<table>> {
+    {field} provider : VARCHAR(20) <<PK>> [NOT NULL]
+    {field} event_id : TEXT <<PK>> [NOT NULL]
+    {field} event_time : TIMESTAMPTZ [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (provider, event_id)
+    {field} provider: CHECK (provider IN ('apple', 'google'))
+  }
+}
+
+users "1" <-- "0..*" user_subscriptions : user_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" iap_receipts : user_id -> (id)\nON DELETE CASCADE
+
+note bottom of iap_webhook_events
+  Inbox chống xử lý trùng webhook Apple/Google.
+  Không có FK tới users, receipts hoặc subscriptions.
+end note
+
+legend left
+  Một class tương ứng một bảng PostgreSQL.
+  PK: khóa chính; FK: khóa ngoại; UQ: duy nhất.
+  IDENTITY: GENERATED ALWAYS AS IDENTITY.
+  [NULL] / [NOT NULL]: khả năng nhận giá trị NULL.
+  Mỗi mũi tên là một FK thực tế, kể cả FK ghép.
+  1 / 0..1: số bản ghi cha cho mỗi bản ghi con.
+  0..*: số bản ghi con cho mỗi bản ghi cha.
+  ON DELETE là hành vi xóa ở database.
+  NO ACTION là mặc định khi SQL không ghi ON DELETE.
+  UNIQUE NULLS NOT DISTINCT: NULL được coi là bằng nhau.
+  Phần chỉ mục bổ sung không lặp lại index tự sinh bởi PK/UQ.
+endlegend
+@enduml

@@ -6,6 +6,68 @@ definitions:
         example: message
         type: string
     type: object
+  entity.AdminSubscription:
+    properties:
+      autoRenew:
+        type: boolean
+      expiresAt:
+        type: string
+      id:
+        type: integer
+      platform:
+        $ref: '#/definitions/entity.IAPPlatform'
+      productId:
+        type: string
+      startsAt:
+        type: string
+      status:
+        $ref: '#/definitions/entity.SubscriptionStatus'
+      updatedAt:
+        type: string
+    type: object
+  entity.AdminUser:
+    properties:
+      avatarUrl:
+        type: string
+      created_at:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+      email:
+        example: john@example.com
+        type: string
+      iap:
+        $ref: '#/definitions/entity.AdminUserIAP'
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      isActive:
+        example: true
+        type: boolean
+      nativeLanguageId:
+        type: integer
+      premiumUntil:
+        type: string
+      role:
+        example: user
+        type: string
+      targetLanguageId:
+        type: integer
+      updated_at:
+        example: "2026-01-01T00:00:00Z"
+        type: string
+      username:
+        example: johndoe
+        type: string
+    type: object
+  entity.AdminUserIAP:
+    properties:
+      isPremium:
+        type: boolean
+      premiumUntil:
+        type: string
+      subscription:
+        $ref: '#/definitions/entity.AdminSubscription'
+    type: object
   entity.Caption:
     properties:
       content:
@@ -506,7 +568,7 @@ definitions:
     properties:
       items:
         items:
-          $ref: '#/definitions/entity.User'
+          $ref: '#/definitions/entity.AdminUser'
         type: array
       total:
         example: 100
@@ -2473,6 +2535,9 @@ paths:
       - admin-topics
   /admin/users:
     get:
+      description: List users with their current premium entitlement and preferred
+        subscription (entitled first, otherwise latest store event). Store credentials
+        and receipts are excluded.
       parameters:
       - description: Email or username
         in: query
@@ -2488,6 +2553,10 @@ paths:
       - description: Active status
         in: query
         name: is_active
+        type: boolean
+      - description: Current premium entitlement
+        in: query
+        name: is_premium
         type: boolean
       - default: 20
         description: Page size

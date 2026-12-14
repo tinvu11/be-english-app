@@ -1,0 +1,213 @@
+@startuml 03-library-shadowing
+title Thư viện, tiến độ và luyện phát âm
+' Nguồn: migrations/*.up.sql, theo thứ tự tên; không truy cập database đang chạy.
+' Migration cuối: 20260930000001_seed_default_languages.up.sql
+left to right direction
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam packageStyle rectangle
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam nodesep 50
+skinparam ranksep 80
+skinparam linetype polyline
+skinparam wrapWidth 350
+
+package "Tài khoản và hạn mức" #E8F0FE {
+  class "users" as users <<table>> {
+    {field} id : UUID <<PK>> [NOT NULL]
+    {field} username : VARCHAR(255) [NOT NULL]
+    {field} email : VARCHAR(255) <<UQ>> [NOT NULL]
+    {field} password_hash : VARCHAR(255) [NULL]
+    {field} created_at : TIMESTAMP [NOT NULL] = now()
+    {field} updated_at : TIMESTAMP [NOT NULL] = now()
+    {field} firebase_uid : VARCHAR(128) [NULL]
+    {field} role : VARCHAR(50) [NOT NULL] = 'user'
+    {field} avatar_url : TEXT [NULL]
+    {field} native_language_id : INT <<FK>> [NULL]
+    {field} target_language_id : INT <<FK>> [NULL]
+    {field} is_active : BOOLEAN [NOT NULL] = TRUE
+    {field} premium_until : TIMESTAMPTZ [NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (email)
+    {field} role: CHECK (role IN ('user', 'admin'))
+    -- Chỉ mục bổ sung --
+    {field} UNIQUE INDEX users_firebase_uid_key (firebase_uid) WHERE firebase_uid IS NOT NULL
+    {field} INDEX idx_users_native_language (native_language_id)
+    {field} INDEX idx_users_target_language (target_language_id)
+    {field} INDEX idx_users_username (username)
+  }
+}
+
+package "Video và nội dung học" #FFF3E0 {
+  class "videos" as videos <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} title : VARCHAR(255) [NOT NULL]
+    {field} youtube_id : VARCHAR(50) <<UQ>> [NOT NULL]
+    {field} thumbnail_url : TEXT [NULL]
+    {field} duration_seconds : INT [NOT NULL] = 0
+    {field} status : VARCHAR(20) [NOT NULL] = 'published'
+    {field} language_id : INT <<FK>> [NOT NULL]
+    {field} level_id : INT <<FK>> [NULL]
+    {field} channel_id : INT <<FK>> [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} updated_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} is_system : BOOLEAN [NOT NULL] = TRUE
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} UNIQUE (youtube_id)
+    {field} duration_seconds: CHECK (duration_seconds >= 0)
+    {field} chk_video_status: CHECK (status IN ('draft', 'published', 'archived'))
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_videos_lang_level (language_id, level_id, status)
+    {field} INDEX idx_videos_channel (channel_id)
+  }
+  class "video_captions" as video_captions <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} sentence_order : INT [NOT NULL]
+    {field} start_time_ms : BIGINT [NOT NULL]
+    {field} end_time_ms : BIGINT [NOT NULL]
+    {field} content : TEXT [NOT NULL]
+    {field} pinyin_or_furigana : TEXT [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_video_sentence_order: UNIQUE (video_id, sentence_order)
+    {field} uq_video_captions_id_video: UNIQUE (id, video_id)
+    {field} sentence_order: CHECK (sentence_order >= 0)
+    {field} start_time_ms: CHECK (start_time_ms >= 0)
+    {field} content: CHECK (length(trim(content)) > 0)
+    {field} chk_caption_time: CHECK (end_time_ms >= start_time_ms)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_video_captions_video_order (video_id, sentence_order)
+  }
+}
+
+package "Thư viện và tiến độ" #E0F7FA {
+  class "user_videos" as user_videos <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_user_videos_user_video: UNIQUE (user_id, video_id)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_user_videos_user_created (user_id, created_at DESC)
+    {field} INDEX idx_user_videos_video (video_id)
+  }
+  class "user_watch_later" as user_watch_later <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_user_watch_later: UNIQUE (user_id, video_id)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_watch_later_user_created (user_id, created_at DESC)
+  }
+  class "user_watch_history" as user_watch_history <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} last_position_seconds : INT [NOT NULL] = 0
+    {field} last_watched_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_user_watch_history: UNIQUE (user_id, video_id)
+    {field} last_position_seconds: CHECK (last_position_seconds >= 0)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_watch_history_user (user_id, last_watched_at DESC)
+  }
+  class "dictation_progress" as dictation_progress <<table>> {
+    {field} user_id : UUID <<PK, FK>> [NOT NULL]
+    {field} video_id : BIGINT <<FK>> [NOT NULL]
+    {field} caption_id : BIGINT <<PK, FK>> [NOT NULL]
+    {field} is_completed : BOOLEAN [NOT NULL] = TRUE
+    {field} completed_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    -- Khóa và ràng buộc --
+    {field} PK (user_id, caption_id)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_dictation_user_video (user_id, video_id)
+  }
+}
+
+package "Luyện phát âm" #FCE4EC {
+  class "shadowing_attempts" as shadowing_attempts <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} user_id : UUID <<FK>> [NOT NULL]
+    {field} caption_id : BIGINT <<FK>> [NOT NULL]
+    {field} audio_url : TEXT [NULL]
+    {field} accuracy_score : NUMERIC(5,2) [NULL]
+    {field} fluency_score : NUMERIC(5,2) [NULL]
+    {field} completeness_score : NUMERIC(5,2) [NULL]
+    {field} pronunciation_score : NUMERIC(5,2) [NULL]
+    {field} provider_response_json : JSONB [NULL]
+    {field} created_at : TIMESTAMPTZ [NOT NULL] = CURRENT_TIMESTAMP
+    {field} provider : VARCHAR(20) [NOT NULL] = 'azure'
+    {field} prosody_score : NUMERIC(5,2) [NULL]
+    {field} locale : VARCHAR(20) [NULL]
+    {field} duration_ms : BIGINT [NULL]
+    {field} reference_text : TEXT [NOT NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_shadowing_user_caption: UNIQUE (user_id, caption_id)
+    {field} accuracy_score: CHECK (accuracy_score BETWEEN 0 AND 100)
+    {field} fluency_score: CHECK (fluency_score BETWEEN 0 AND 100)
+    {field} completeness_score: CHECK (completeness_score BETWEEN 0 AND 100)
+    {field} pronunciation_score: CHECK (pronunciation_score BETWEEN 0 AND 100)
+    {field} prosody_score: CHECK (prosody_score BETWEEN 0 AND 100)
+    {field} duration_ms: CHECK (duration_ms IS NULL OR duration_ms >= 0)
+    -- Chỉ mục bổ sung --
+    {field} INDEX idx_shadowing_user_caption (user_id, caption_id)
+    {field} INDEX idx_shadowing_attempts_user_created (user_id, created_at DESC)
+  }
+  class "shadowing_word_results" as shadowing_word_results <<table>> {
+    {field} id : BIGINT <<PK, IDENTITY>> [NOT NULL]
+    {field} attempt_id : BIGINT <<FK>> [NOT NULL]
+    {field} word_order : INT [NOT NULL]
+    {field} word : TEXT [NOT NULL]
+    {field} accuracy_score : NUMERIC(5,2) [NULL]
+    {field} error_type : VARCHAR(30) [NULL]
+    {field} phonemes_json : JSONB [NULL]
+    -- Khóa và ràng buộc --
+    {field} PK (id)
+    {field} uq_shadowing_attempt_word_order: UNIQUE (attempt_id, word_order)
+    {field} word_order: CHECK (word_order >= 0)
+    {field} word: CHECK (length(trim(word)) > 0)
+    {field} accuracy_score: CHECK (accuracy_score BETWEEN 0 AND 100)
+  }
+}
+
+videos "1" <-- "0..*" video_captions : video_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" user_videos : user_id -> (id)\nON DELETE CASCADE
+videos "1" <-- "0..*" user_videos : video_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" user_watch_later : user_id -> (id)\nON DELETE CASCADE
+videos "1" <-- "0..*" user_watch_later : video_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" user_watch_history : user_id -> (id)\nON DELETE CASCADE
+videos "1" <-- "0..*" user_watch_history : video_id -> (id)\nON DELETE CASCADE
+users "1" <-- "0..*" dictation_progress : user_id -> (id)\nON DELETE CASCADE
+video_captions "1" <-- "0..*" dictation_progress : caption_id, video_id -> (id, video_id)\nON DELETE CASCADE
+users "1" <-- "0..*" shadowing_attempts : user_id -> (id)\nON DELETE CASCADE
+video_captions "1" <-- "0..*" shadowing_attempts : caption_id -> (id)\nON DELETE CASCADE
+shadowing_attempts "1" <-- "0..*" shadowing_word_results : attempt_id -> (id)\nON DELETE CASCADE
+
+legend left
+  Một class tương ứng một bảng PostgreSQL.
+  PK: khóa chính; FK: khóa ngoại; UQ: duy nhất.
+  IDENTITY: GENERATED ALWAYS AS IDENTITY.
+  [NULL] / [NOT NULL]: khả năng nhận giá trị NULL.
+  Mỗi mũi tên là một FK thực tế, kể cả FK ghép.
+  1 / 0..1: số bản ghi cha cho mỗi bản ghi con.
+  0..*: số bản ghi con cho mỗi bản ghi cha.
+  ON DELETE là hành vi xóa ở database.
+  NO ACTION là mặc định khi SQL không ghi ON DELETE.
+  UNIQUE NULLS NOT DISTINCT: NULL được coi là bằng nhau.
+  Phần chỉ mục bổ sung không lặp lại index tự sinh bởi PK/UQ.
+endlegend
+@enduml

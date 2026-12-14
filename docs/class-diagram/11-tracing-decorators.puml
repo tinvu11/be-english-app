@@ -1,0 +1,413 @@
+@startuml 11-tracing-decorators
+' Generated from Go AST; reviewed against internal/app/app.go and SQL migrations.
+title OpenTelemetry - cac decorator usecase va repository
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype polyline
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classFontSize 13
+skinparam nodesep 35
+skinparam ranksep 55
+hide circle
+package "internal/repo" as P_internal_repo #F5E7F6 {
+  interface "AdminUserRepo" as T_internal_repo_AdminUserRepo {
+  {method} + ListUsers(ctx context.Context, filter entity.UserFilter) (entity.UserList, error)
+  {method} + SetUserActive(ctx context.Context, id string, isActive bool) (entity.User, error)
+  {method} + SetUserRole(ctx context.Context, id, role string) (entity.User, error)
+  }
+  interface "CaptionRepo" as T_internal_repo_CaptionRepo {
+  {method} + ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+  {method} + CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + ImportCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ImportCaptionsIfEmpty(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ReplaceCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + UpdateCaption(ctx context.Context, videoID, captionID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + DeleteCaption(ctx context.Context, videoID, captionID int64) error
+  {method} + ListCaptionsForTranslation(ctx context.Context, videoID int64, targetLanguageID int, missingOnly bool) ([]entity.Caption, int, error)
+  {method} + UpsertTranslations(ctx context.Context, videoID int64, languageID int, items []entity.CaptionTranslationUpsert) error
+  }
+  interface "ChannelRepo" as T_internal_repo_ChannelRepo {
+  {method} + ListChannels(ctx context.Context) ([]entity.Channel, error)
+  {method} + CreateChannel(ctx context.Context, channel *entity.Channel) error
+  {method} + UpdateChannel(ctx context.Context, channel *entity.Channel) error
+  {method} + DeleteChannel(ctx context.Context, id int) error
+  }
+  interface "LanguageRepo" as T_internal_repo_LanguageRepo {
+  {method} + ListLanguages(ctx context.Context) ([]entity.Language, error)
+  {method} + CreateLanguage(ctx context.Context, language *entity.Language) error
+  {method} + UpdateLanguage(ctx context.Context, language *entity.Language) error
+  {method} + GetLanguage(ctx context.Context, id int) (entity.Language, error)
+  {method} + GetLanguageByCode(ctx context.Context, code string) (entity.Language, error)
+  }
+  interface "LevelRepo" as T_internal_repo_LevelRepo {
+  {method} + ListLevels(ctx context.Context, languageID *int) ([]entity.Level, error)
+  {method} + CreateLevel(ctx context.Context, level *entity.Level) error
+  {method} + UpdateLevel(ctx context.Context, level *entity.Level) error
+  {method} + DeleteLevel(ctx context.Context, id int) error
+  }
+  interface "TopicRepo" as T_internal_repo_TopicRepo {
+  {method} + ListTopics(ctx context.Context) ([]entity.Topic, error)
+  {method} + CreateTopic(ctx context.Context, topic *entity.Topic) error
+  {method} + UpdateTopic(ctx context.Context, topic *entity.Topic) error
+  {method} + SetTopicActive(ctx context.Context, id int, isActive bool) (entity.Topic, error)
+  {method} + DeleteTopic(ctx context.Context, id int) error
+  }
+  interface "UserRepo" as T_internal_repo_UserRepo {
+  {method} + Store(ctx context.Context, user *entity.User) error
+  {method} + GetByID(ctx context.Context, id string) (entity.User, error)
+  {method} + GetByEmail(ctx context.Context, email string) (entity.User, error)
+  {method} + GetByFirebaseUID(ctx context.Context, firebaseUID string) (entity.User, error)
+  {method} + UpdateFirebaseProfile(ctx context.Context, id, username, avatarURL string) error
+  {method} + UpdateLanguages(ctx context.Context, id string, nativeLanguageID, targetLanguageID int) error
+  {method} + ListWatchHistory(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + GetWatchHistory(ctx context.Context, userID string, videoID int64) (entity.UserVideo, bool, error)
+  {method} + GetVideoState(ctx context.Context, userID string, videoID int64) (entity.VideoState, error)
+  {method} + ListWatchLater(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + UpsertWatchHistory(ctx context.Context, userID string, videoID int64, lastPositionSeconds int) error
+  {method} + RemoveWatchHistory(ctx context.Context, userID string, videoID int64) error
+  {method} + SaveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + RemoveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + CompleteDictation(ctx context.Context, userID string, videoID, captionID int64) (entity.DictationProgress, error)
+  {method} + ListCompletedDictations(ctx context.Context, userID string, videoID int64) (entity.DictationProgressList, error)
+  }
+  interface "VideoRepo" as T_internal_repo_VideoRepo {
+  {method} + ListVideos(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} + GetVideo(ctx context.Context, id int64) (entity.Video, error)
+  {method} + UpsertUserVideo(ctx context.Context, userID string, preview entity.YouTubeVideoPreview, languageID int) (entity.Video, bool, error)
+  {method} + ListUserVideos(ctx context.Context, userID string, limit, offset int) (entity.VideoList, error)
+  {method} + RemoveUserVideo(ctx context.Context, userID string, videoID int64) error
+  {method} + CreateVideo(ctx context.Context, input entity.VideoInput) (entity.Video, error)
+  {method} + UpdateVideo(ctx context.Context, id int64, input entity.VideoInput) (entity.Video, error)
+  {method} + SetVideoStatus(ctx context.Context, id int64, expectedStatus, nextStatus string) (entity.Video, error)
+  {method} + DeleteVideo(ctx context.Context, id int64) error
+  {method} + UpdateVideoLanguage(ctx context.Context, id int64, languageID int) error
+  }
+}
+package "internal/repo/persistent/adminuser" as P_internal_repo_persistent_adminuser #F5E7F6 {
+  class "tracedRepo" as T_internal_repo_persistent_adminuser_tracedRepo <<decorator>> {
+  {field} - next : repo.AdminUserRepo
+  --
+  {method} + ListUsers(ctx context.Context, f entity.UserFilter) (entity.UserList, error)
+  {method} + SetUserActive(ctx context.Context, id string, a bool) (entity.User, error)
+  {method} + SetUserRole(ctx context.Context, id, role string) (entity.User, error)
+  }
+}
+package "internal/repo/persistent/caption" as P_internal_repo_persistent_caption #F5E7F6 {
+  class "tracedRepo" as T_internal_repo_persistent_caption_tracedRepo <<decorator>> {
+  {field} - next : repo.CaptionRepo
+  --
+  {method} + ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+  {method} + CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + ImportCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ImportCaptionsIfEmpty(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ReplaceCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + UpdateCaption(ctx context.Context, videoID, captionID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + DeleteCaption(ctx context.Context, videoID, captionID int64) error
+  {method} + ListCaptionsForTranslation(ctx context.Context, videoID int64, targetLanguageID int, missingOnly bool) ([]entity.Caption, int, error)
+  {method} + UpsertTranslations(ctx context.Context, videoID int64, languageID int, items []entity.CaptionTranslationUpsert) error
+  }
+}
+package "internal/repo/persistent/channel" as P_internal_repo_persistent_channel #F5E7F6 {
+  class "tracedRepo" as T_internal_repo_persistent_channel_tracedRepo <<decorator>> {
+  {field} - next : repo.ChannelRepo
+  --
+  {method} + ListChannels(ctx context.Context) ([]entity.Channel, error)
+  {method} + CreateChannel(ctx context.Context, channel *entity.Channel) error
+  {method} + UpdateChannel(ctx context.Context, channel *entity.Channel) error
+  {method} + DeleteChannel(ctx context.Context, id int) error
+  }
+}
+package "internal/repo/persistent/language" as P_internal_repo_persistent_language #F5E7F6 {
+  class "tracedRepo" as T_internal_repo_persistent_language_tracedRepo <<decorator>> {
+  {field} - next : repo.LanguageRepo
+  --
+  {method} + ListLanguages(ctx context.Context) ([]entity.Language, error)
+  {method} + GetLanguage(ctx context.Context, id int) (entity.Language, error)
+  {method} + GetLanguageByCode(ctx context.Context, code string) (entity.Language, error)
+  {method} + CreateLanguage(ctx context.Context, language *entity.Language) error
+  {method} + UpdateLanguage(ctx context.Context, language *entity.Language) error
+  }
+}
+package "internal/repo/persistent/level" as P_internal_repo_persistent_level #F5E7F6 {
+  class "tracedRepo" as T_internal_repo_persistent_level_tracedRepo <<decorator>> {
+  {field} - next : repo.LevelRepo
+  --
+  {method} + ListLevels(ctx context.Context, languageID *int) ([]entity.Level, error)
+  {method} + CreateLevel(ctx context.Context, level *entity.Level) error
+  {method} + UpdateLevel(ctx context.Context, level *entity.Level) error
+  {method} + DeleteLevel(ctx context.Context, id int) error
+  }
+}
+package "internal/repo/persistent/topic" as P_internal_repo_persistent_topic #F5E7F6 {
+  class "tracedRepo" as T_internal_repo_persistent_topic_tracedRepo <<decorator>> {
+  {field} - next : repo.TopicRepo
+  --
+  {method} + ListTopics(ctx context.Context) ([]entity.Topic, error)
+  {method} + CreateTopic(ctx context.Context, v *entity.Topic) error
+  {method} + UpdateTopic(ctx context.Context, v *entity.Topic) error
+  {method} + SetTopicActive(ctx context.Context, id int, a bool) (entity.Topic, error)
+  {method} + DeleteTopic(ctx context.Context, id int) error
+  }
+}
+package "internal/repo/persistent/user" as P_internal_repo_persistent_user #F5E7F6 {
+  class "tracedRepo" as T_internal_repo_persistent_user_tracedRepo <<decorator>> {
+  {field} - next : repo.UserRepo
+  --
+  {method} + Store(ctx context.Context, user *entity.User) error
+  {method} + GetByID(ctx context.Context, id string) (entity.User, error)
+  {method} + GetByEmail(ctx context.Context, email string) (entity.User, error)
+  {method} + GetByFirebaseUID(ctx context.Context, firebaseUID string) (entity.User, error)
+  {method} + UpdateFirebaseProfile(ctx context.Context, id, username, avatarURL string) error
+  {method} + UpdateLanguages(ctx context.Context, id string, nativeLanguageID, targetLanguageID int) error
+  {method} + ListWatchHistory(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + GetWatchHistory(ctx context.Context, userID string, videoID int64) (entity.UserVideo, bool, error)
+  {method} + GetVideoState(ctx context.Context, userID string, videoID int64) (entity.VideoState, error)
+  {method} + ListWatchLater(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + UpsertWatchHistory(ctx context.Context, userID string, videoID int64, lastPositionSeconds int) error
+  {method} + RemoveWatchHistory(ctx context.Context, userID string, videoID int64) error
+  {method} + SaveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + RemoveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + CompleteDictation(ctx context.Context, userID string, videoID, captionID int64) (entity.DictationProgress, error)
+  {method} + ListCompletedDictations(ctx context.Context, userID string, videoID int64) (entity.DictationProgressList, error)
+  }
+}
+package "internal/repo/persistent/video" as P_internal_repo_persistent_video #F5E7F6 {
+  class "tracedRepo" as T_internal_repo_persistent_video_tracedRepo <<decorator>> {
+  {field} - next : repo.VideoRepo
+  --
+  {method} + ListVideos(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} + GetVideo(ctx context.Context, id int64) (entity.Video, error)
+  {method} + UpsertUserVideo(ctx context.Context, userID string, preview entity.YouTubeVideoPreview, languageID int) (entity.Video, bool, error)
+  {method} + ListUserVideos(ctx context.Context, userID string, limit, offset int) (entity.VideoList, error)
+  {method} + RemoveUserVideo(ctx context.Context, userID string, videoID int64) error
+  {method} + CreateVideo(ctx context.Context, input entity.VideoInput) (entity.Video, error)
+  {method} + UpdateVideo(ctx context.Context, id int64, input entity.VideoInput) (entity.Video, error)
+  {method} + SetVideoStatus(ctx context.Context, id int64, expectedStatus, nextStatus string) (entity.Video, error)
+  {method} + DeleteVideo(ctx context.Context, id int64) error
+  {method} + UpdateVideoLanguage(ctx context.Context, id int64, languageID int) error
+  }
+}
+package "internal/usecase" as P_internal_usecase #FFF3D9 {
+  interface "AdminUser" as T_internal_usecase_AdminUser {
+  {method} + ListUsers(ctx context.Context, filter entity.UserFilter) (entity.UserList, error)
+  {method} + SetUserActive(ctx context.Context, actorID, userID string, isActive bool) (entity.User, error)
+  {method} + SetUserRole(ctx context.Context, actorID, userID, role string) (entity.User, error)
+  }
+  interface "Caption" as T_internal_usecase_Caption {
+  {method} + ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+  {method} + CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + ImportSRT(ctx context.Context, videoID int64, original []byte, translations []entity.SRTTranslationFile) ([]entity.Caption, error)
+  {method} + ImportFromYouTube(ctx context.Context, videoID int64, languageCode, mode string) (entity.YouTubeCaptionImportResult, error)
+  {method} + ImportFromAudio(ctx context.Context, videoID int64, audio []byte, filename, languageCode, mode string) (entity.YouTubeCaptionImportResult, error)
+  {method} + GetOriginalCaptions(ctx context.Context, videoID int64) (entity.VideoCaptions, error)
+  {method} + GetTranslatedCaptions(ctx context.Context, userID string, videoID int64) (entity.VideoCaptions, error)
+  {method} + TranslateCaptions(ctx context.Context, videoID int64, targetLanguageID int, mode string) (entity.CaptionTranslationResult, error)
+  {method} + UpdateCaption(ctx context.Context, videoID, captionID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + DeleteCaption(ctx context.Context, videoID, captionID int64) error
+  }
+  interface "Channel" as T_internal_usecase_Channel {
+  {method} + ListChannels(ctx context.Context) ([]entity.Channel, error)
+  {method} + CreateChannel(ctx context.Context, channel entity.Channel) (entity.Channel, error)
+  {method} + UpdateChannel(ctx context.Context, id int, channel entity.Channel) (entity.Channel, error)
+  {method} + DeleteChannel(ctx context.Context, id int) error
+  }
+  interface "Language" as T_internal_usecase_Language {
+  {method} + ListLanguages(ctx context.Context) ([]entity.Language, error)
+  {method} + CreateLanguage(ctx context.Context, code, name, flagEmoji string, isLearnable bool) (entity.Language, error)
+  {method} + UpdateLanguage(ctx context.Context, id int, name, flagEmoji string, isActive, isLearnable bool) (entity.Language, error)
+  }
+  interface "Level" as T_internal_usecase_Level {
+  {method} + ListLevels(ctx context.Context, languageID *int) ([]entity.Level, error)
+  {method} + CreateLevel(ctx context.Context, level entity.Level) (entity.Level, error)
+  {method} + UpdateLevel(ctx context.Context, id int, level entity.Level) (entity.Level, error)
+  {method} + DeleteLevel(ctx context.Context, id int) error
+  }
+  interface "Topic" as T_internal_usecase_Topic {
+  {method} + ListTopics(ctx context.Context) ([]entity.Topic, error)
+  {method} + CreateTopic(ctx context.Context, topic entity.Topic) (entity.Topic, error)
+  {method} + UpdateTopic(ctx context.Context, id int, topic entity.Topic) (entity.Topic, error)
+  {method} + SetTopicActive(ctx context.Context, id int, isActive bool) (entity.Topic, error)
+  {method} + DeleteTopic(ctx context.Context, id int) error
+  }
+  interface "User" as T_internal_usecase_User {
+  {method} + Authenticate(ctx context.Context, identity entity.AuthIdentity) (entity.User, error)
+  {method} + Register(ctx context.Context, username, email, password string) (entity.User, error)
+  {method} + Login(ctx context.Context, email, password string) (string, error)
+  {method} + GetUser(ctx context.Context, userID string) (entity.User, error)
+  {method} + UpdateLanguages(ctx context.Context, userID string, nativeLanguageID, targetLanguageID int) (entity.User, error)
+  {method} + ListWatchHistory(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + GetWatchHistory(ctx context.Context, userID string, videoID int64) (entity.UserVideo, bool, error)
+  {method} + GetVideoState(ctx context.Context, userID string, videoID int64) (entity.VideoState, error)
+  {method} + ListWatchLater(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + UpsertWatchHistory(ctx context.Context, userID string, videoID int64, lastPositionSeconds int) error
+  {method} + RemoveWatchHistory(ctx context.Context, userID string, videoID int64) error
+  {method} + SaveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + RemoveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + CompleteDictation(ctx context.Context, userID string, videoID, captionID int64) (entity.DictationProgress, error)
+  {method} + ListCompletedDictations(ctx context.Context, userID string, videoID int64) (entity.DictationProgressList, error)
+  }
+  interface "Video" as T_internal_usecase_Video {
+  {method} + ListVideos(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} + GetVideo(ctx context.Context, id int64) (entity.Video, error)
+  {method} + PreviewYouTubeVideo(ctx context.Context, youtubeURLOrID string) (entity.YouTubeVideoPreview, error)
+  {method} + AddUserYouTubeVideo(ctx context.Context, userID, youtubeURLOrID string) (entity.Video, bool, error)
+  {method} + ListUserVideos(ctx context.Context, userID string, limit, offset int) (entity.VideoList, error)
+  {method} + RemoveUserVideo(ctx context.Context, userID string, videoID int64) error
+  {method} + CreateVideo(ctx context.Context, input entity.VideoInput) (entity.Video, error)
+  {method} + UpdateVideo(ctx context.Context, id int64, input entity.VideoInput) (entity.Video, error)
+  {method} + TransitionVideoStatus(ctx context.Context, id int64, status string) (entity.Video, error)
+  {method} + DeleteVideo(ctx context.Context, id int64) error
+  }
+}
+package "internal/usecase/adminuser" as P_internal_usecase_adminuser #FFF3D9 {
+  class "tracedUseCase" as T_internal_usecase_adminuser_tracedUseCase <<decorator>> {
+  {field} - next : usecase.AdminUser
+  --
+  {method} + ListUsers(ctx context.Context, f entity.UserFilter) (entity.UserList, error)
+  {method} + SetUserActive(ctx context.Context, a, id string, v bool) (entity.User, error)
+  {method} + SetUserRole(ctx context.Context, a, id, role string) (entity.User, error)
+  }
+}
+package "internal/usecase/caption" as P_internal_usecase_caption #FFF3D9 {
+  class "tracedUseCase" as T_internal_usecase_caption_tracedUseCase <<decorator>> {
+  {field} - next : usecase.Caption
+  --
+  {method} + ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+  {method} + CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + ImportSRT(ctx context.Context, videoID int64, original []byte, translations []entity.SRTTranslationFile) ([]entity.Caption, error)
+  {method} + ImportFromYouTube(ctx context.Context, videoID int64, languageCode, mode string) (entity.YouTubeCaptionImportResult, error)
+  {method} + ImportFromAudio(ctx context.Context, videoID int64, audio []byte, filename, languageCode, mode string) (entity.YouTubeCaptionImportResult, error)
+  {method} + GetOriginalCaptions(ctx context.Context, videoID int64) (entity.VideoCaptions, error)
+  {method} + GetTranslatedCaptions(ctx context.Context, userID string, videoID int64) (entity.VideoCaptions, error)
+  {method} + TranslateCaptions(ctx context.Context, videoID int64, targetLanguageID int, mode string) (entity.CaptionTranslationResult, error)
+  {method} + UpdateCaption(ctx context.Context, videoID, captionID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + DeleteCaption(ctx context.Context, videoID, captionID int64) error
+  }
+}
+package "internal/usecase/channel" as P_internal_usecase_channel #FFF3D9 {
+  class "tracedUseCase" as T_internal_usecase_channel_tracedUseCase <<decorator>> {
+  {field} - next : usecase.Channel
+  --
+  {method} + ListChannels(ctx context.Context) ([]entity.Channel, error)
+  {method} + CreateChannel(ctx context.Context, v entity.Channel) (entity.Channel, error)
+  {method} + UpdateChannel(ctx context.Context, id int, v entity.Channel) (entity.Channel, error)
+  {method} + DeleteChannel(ctx context.Context, id int) error
+  }
+}
+package "internal/usecase/language" as P_internal_usecase_language #FFF3D9 {
+  class "tracedUseCase" as T_internal_usecase_language_tracedUseCase <<decorator>> {
+  {field} - next : usecase.Language
+  --
+  {method} + ListLanguages(ctx context.Context) ([]entity.Language, error)
+  {method} + CreateLanguage(ctx context.Context, code, name, flagEmoji string, isLearnable bool) (entity.Language, error)
+  {method} + UpdateLanguage(ctx context.Context, id int, name, flagEmoji string, isActive, isLearnable bool) (entity.Language, error)
+  }
+}
+package "internal/usecase/level" as P_internal_usecase_level #FFF3D9 {
+  class "tracedUseCase" as T_internal_usecase_level_tracedUseCase <<decorator>> {
+  {field} - next : usecase.Level
+  --
+  {method} + ListLevels(ctx context.Context, languageID *int) ([]entity.Level, error)
+  {method} + CreateLevel(ctx context.Context, level entity.Level) (entity.Level, error)
+  {method} + UpdateLevel(ctx context.Context, id int, level entity.Level) (entity.Level, error)
+  {method} + DeleteLevel(ctx context.Context, id int) error
+  }
+}
+package "internal/usecase/topic" as P_internal_usecase_topic #FFF3D9 {
+  class "tracedUseCase" as T_internal_usecase_topic_tracedUseCase <<decorator>> {
+  {field} - next : usecase.Topic
+  --
+  {method} + ListTopics(ctx context.Context) ([]entity.Topic, error)
+  {method} + CreateTopic(ctx context.Context, v entity.Topic) (entity.Topic, error)
+  {method} + UpdateTopic(ctx context.Context, id int, v entity.Topic) (entity.Topic, error)
+  {method} + SetTopicActive(ctx context.Context, id int, a bool) (entity.Topic, error)
+  {method} + DeleteTopic(ctx context.Context, id int) error
+  }
+}
+package "internal/usecase/user" as P_internal_usecase_user #FFF3D9 {
+  class "tracedUseCase" as T_internal_usecase_user_tracedUseCase <<decorator>> {
+  {field} - next : usecase.User
+  --
+  {method} + Authenticate(ctx context.Context, identity entity.AuthIdentity) (entity.User, error)
+  {method} + Register(ctx context.Context, username, email, password string) (entity.User, error)
+  {method} + Login(ctx context.Context, email, password string) (string, error)
+  {method} + GetUser(ctx context.Context, userID string) (entity.User, error)
+  {method} + UpdateLanguages(ctx context.Context, userID string, nativeLanguageID, targetLanguageID int) (entity.User, error)
+  {method} + ListWatchHistory(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + GetWatchHistory(ctx context.Context, userID string, videoID int64) (entity.UserVideo, bool, error)
+  {method} + GetVideoState(ctx context.Context, userID string, videoID int64) (entity.VideoState, error)
+  {method} + ListWatchLater(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + UpsertWatchHistory(ctx context.Context, userID string, videoID int64, lastPositionSeconds int) error
+  {method} + RemoveWatchHistory(ctx context.Context, userID string, videoID int64) error
+  {method} + SaveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + RemoveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + CompleteDictation(ctx context.Context, userID string, videoID, captionID int64) (entity.DictationProgress, error)
+  {method} + ListCompletedDictations(ctx context.Context, userID string, videoID int64) (entity.DictationProgressList, error)
+  }
+}
+package "internal/usecase/video" as P_internal_usecase_video #FFF3D9 {
+  class "tracedUseCase" as T_internal_usecase_video_tracedUseCase <<decorator>> {
+  {field} - next : usecase.Video
+  --
+  {method} + ListVideos(ctx context.Context, f entity.VideoFilter) (entity.VideoList, error)
+  {method} + GetVideo(ctx context.Context, id int64) (entity.Video, error)
+  {method} + PreviewYouTubeVideo(ctx context.Context, youtubeURLOrID string) (entity.YouTubeVideoPreview, error)
+  {method} + AddUserYouTubeVideo(ctx context.Context, userID, youtubeURLOrID string) (entity.Video, bool, error)
+  {method} + ListUserVideos(ctx context.Context, userID string, limit, offset int) (entity.VideoList, error)
+  {method} + RemoveUserVideo(ctx context.Context, userID string, videoID int64) error
+  {method} + CreateVideo(ctx context.Context, i entity.VideoInput) (entity.Video, error)
+  {method} + UpdateVideo(ctx context.Context, id int64, i entity.VideoInput) (entity.Video, error)
+  {method} + TransitionVideoStatus(ctx context.Context, id int64, status string) (entity.Video, error)
+  {method} + DeleteVideo(ctx context.Context, id int64) error
+  }
+}
+T_internal_repo_persistent_adminuser_tracedRepo --> T_internal_repo_AdminUserRepo : next
+T_internal_repo_persistent_adminuser_tracedRepo ..|> T_internal_repo_AdminUserRepo
+T_internal_repo_persistent_caption_tracedRepo --> T_internal_repo_CaptionRepo : next
+T_internal_repo_persistent_caption_tracedRepo ..|> T_internal_repo_CaptionRepo
+T_internal_repo_persistent_channel_tracedRepo --> T_internal_repo_ChannelRepo : next
+T_internal_repo_persistent_channel_tracedRepo ..|> T_internal_repo_ChannelRepo
+T_internal_repo_persistent_language_tracedRepo --> T_internal_repo_LanguageRepo : next
+T_internal_repo_persistent_language_tracedRepo ..|> T_internal_repo_LanguageRepo
+T_internal_repo_persistent_level_tracedRepo --> T_internal_repo_LevelRepo : next
+T_internal_repo_persistent_level_tracedRepo ..|> T_internal_repo_LevelRepo
+T_internal_repo_persistent_topic_tracedRepo --> T_internal_repo_TopicRepo : next
+T_internal_repo_persistent_topic_tracedRepo ..|> T_internal_repo_TopicRepo
+T_internal_repo_persistent_user_tracedRepo --> T_internal_repo_UserRepo : next
+T_internal_repo_persistent_user_tracedRepo ..|> T_internal_repo_UserRepo
+T_internal_repo_persistent_video_tracedRepo --> T_internal_repo_VideoRepo : next
+T_internal_repo_persistent_video_tracedRepo ..|> T_internal_repo_VideoRepo
+T_internal_usecase_adminuser_tracedUseCase --> T_internal_usecase_AdminUser : next
+T_internal_usecase_adminuser_tracedUseCase ..|> T_internal_usecase_AdminUser
+T_internal_usecase_caption_tracedUseCase --> T_internal_usecase_Caption : next
+T_internal_usecase_caption_tracedUseCase ..|> T_internal_usecase_Caption
+T_internal_usecase_channel_tracedUseCase --> T_internal_usecase_Channel : next
+T_internal_usecase_channel_tracedUseCase ..|> T_internal_usecase_Channel
+T_internal_usecase_language_tracedUseCase --> T_internal_usecase_Language : next
+T_internal_usecase_language_tracedUseCase ..|> T_internal_usecase_Language
+T_internal_usecase_level_tracedUseCase --> T_internal_usecase_Level : next
+T_internal_usecase_level_tracedUseCase ..|> T_internal_usecase_Level
+T_internal_usecase_topic_tracedUseCase --> T_internal_usecase_Topic : next
+T_internal_usecase_topic_tracedUseCase ..|> T_internal_usecase_Topic
+T_internal_usecase_user_tracedUseCase --> T_internal_usecase_User : next
+T_internal_usecase_user_tracedUseCase ..|> T_internal_usecase_User
+T_internal_usecase_video_tracedUseCase --> T_internal_usecase_Video : next
+T_internal_usecase_video_tracedUseCase ..|> T_internal_usecase_Video
+note as scope_note
+Each tracedUseCase or tracedRepo holds next: an interface.
+The wrapper implements that same interface and adds spans around delegation.
+Only wrappers actually declared in the source are shown.
+end note
+legend left
+  + exported (Go) / - unexported (Go)
+  --> field / injected dependency / embedding
+  ..|> implicit interface implementation
+  ..> parameter, result or named type
+  Dashed green arrow: ID / SQL association
+  Go embedding does not mean class inheritance.
+endlegend
+@enduml

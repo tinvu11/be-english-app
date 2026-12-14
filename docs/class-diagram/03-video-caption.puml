@@ -1,0 +1,718 @@
+@startuml 03-video-caption
+' Generated from Go AST; reviewed against internal/app/app.go and SQL migrations.
+title Video, nhap YouTube, phu de va dich
+left to right direction
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam linetype polyline
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam classFontSize 13
+skinparam nodesep 35
+skinparam ranksep 55
+hide circle
+package "internal/entity" as P_internal_entity #E7F3E8 {
+  class "AudioTranscription" as T_internal_entity_AudioTranscription <<entity>> {
+  {field} + LanguageCode : string
+  {field} + Segments : []AudioTranscriptionSegment
+  }
+  class "AudioTranscriptionSegment" as T_internal_entity_AudioTranscriptionSegment <<entity>> {
+  {field} + StartSeconds : float64
+  {field} + EndSeconds : float64
+  {field} + Text : string
+  }
+  class "Caption" as T_internal_entity_Caption <<entity>> {
+  {field} + ID : int64
+  {field} + VideoID : int64
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Content : string
+  {field} + PinyinOrFurigana : string
+  {field} + Translations : []CaptionTranslation
+  {field} + CreatedAt : time.Time
+  }
+  class "CaptionFilter" as T_internal_entity_CaptionFilter <<entity>> {
+  {field} + Limit : int
+  {field} + Offset : int
+  }
+  class "CaptionInput" as T_internal_entity_CaptionInput <<entity>> {
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Content : string
+  {field} + PinyinOrFurigana : string
+  {field} + Translations : []CaptionTranslationInput
+  }
+  class "CaptionList" as T_internal_entity_CaptionList <<entity>> {
+  {field} + Items : []Caption
+  {field} + Total : int
+  }
+  class "CaptionText" as T_internal_entity_CaptionText <<entity>> {
+  {field} + CaptionID : int64
+  {field} + Order : int
+  {field} + Text : string
+  }
+  class "CaptionTranslation" as T_internal_entity_CaptionTranslation <<entity>> {
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + LanguageName : string
+  {field} + Text : string
+  }
+  class "CaptionTranslationInput" as T_internal_entity_CaptionTranslationInput <<entity>> {
+  {field} + LanguageID : int
+  {field} + Text : string
+  }
+  class "CaptionTranslationRequest" as T_internal_entity_CaptionTranslationRequest <<entity>> {
+  {field} + SourceLanguage : string
+  {field} + TargetLanguage : string
+  {field} + Items : []CaptionText
+  }
+  class "CaptionTranslationResult" as T_internal_entity_CaptionTranslationResult <<entity>> {
+  {field} + VideoID : int64
+  {field} + SourceLanguageCode : string
+  {field} + TargetLanguageCode : string
+  {field} + TranslatedCount : int
+  {field} + SkippedCount : int
+  }
+  class "CaptionTranslationUpsert" as T_internal_entity_CaptionTranslationUpsert <<entity>> {
+  {field} + CaptionID : int64
+  {field} + Text : string
+  }
+  class "DictationProgress" as T_internal_entity_DictationProgress <<entity>> {
+  {field} + VideoID : int64
+  {field} + CaptionID : int64
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Content : string
+  {field} + CompletedAt : time.Time
+  }
+  class "DictationProgressList" as T_internal_entity_DictationProgressList <<entity>> {
+  {field} + Items : []DictationProgress
+  {field} + Total : int
+  }
+  class "FeatureKey" as T_internal_entity_FeatureKey <<Go type>> {
+  {static} {field} + FeatureYouTubeImport = "youtube_import"
+  {static} {field} + FeatureShadowingAssessment = "shadowing_assessment"
+  {field} underlying : string
+  --
+  {method} + Valid() bool
+  }
+  class "GeneratedLocalizedContent" as T_internal_entity_GeneratedLocalizedContent <<entity>> {
+  {field} + Summary : string
+  {field} + Vocabulary : []GeneratedVocabulary
+  }
+  class "GeneratedQuiz" as T_internal_entity_GeneratedQuiz <<entity>> {
+  {field} + Question : string
+  {field} + Options : []string
+  {field} + CorrectOption : int
+  {field} + Explanation : string
+  }
+  class "GeneratedVocabulary" as T_internal_entity_GeneratedVocabulary <<entity>> {
+  {field} + Word : string
+  {field} + PhoneticOrPinyin : string
+  {field} + PartOfSpeech : string
+  {field} + Meaning : string
+  {field} + Example1Sentence : string
+  {field} + Example1Translation : string
+  {field} + Example2Sentence : string
+  {field} + Example2Translation : string
+  }
+  class "Language" as T_internal_entity_Language <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + Name : string
+  {field} + FlagEmoji : string
+  {field} + IsLearnable : bool
+  {field} + IsActive : bool
+  {field} + CreatedAt : time.Time
+  }
+  class "LearningCaption" as T_internal_entity_LearningCaption <<entity>> {
+  {field} + Order : int
+  {field} + Text : string
+  }
+  class "LocalizedContentGenerationRequest" as T_internal_entity_LocalizedContentGenerationRequest <<entity>> {
+  {field} + SourceLanguageCode : string
+  {field} + SourceLanguageName : string
+  {field} + TargetLanguageCode : string
+  {field} + TargetLanguageName : string
+  {field} + Captions : []LearningCaption
+  }
+  class "QuizGenerationRequest" as T_internal_entity_QuizGenerationRequest <<entity>> {
+  {field} + SourceLanguageCode : string
+  {field} + Captions : []LearningCaption
+  }
+  class "QuotaStatus" as T_internal_entity_QuotaStatus <<entity>> {
+  {field} + Feature : FeatureKey
+  {field} + Limit : int
+  {field} + Used : int
+  {field} + Remaining : int
+  {field} + ResetAt : time.Time
+  {field} + Unlimited : bool
+  }
+  class "SRTTranslationFile" as T_internal_entity_SRTTranslationFile <<entity>> {
+  {field} + LanguageID : int
+  {field} + Data : []byte
+  }
+  class "TranslatedCaption" as T_internal_entity_TranslatedCaption <<entity>> {
+  {field} + CaptionID : int64
+  {field} + Order : int
+  {field} + Text : string
+  }
+  class "User" as T_internal_entity_User <<entity>> {
+  {field} + ID : string
+  {field} + FirebaseUID : string
+  {field} + Username : string
+  {field} + Email : string
+  {field} + Role : string
+  {field} + AvatarURL : string
+  {field} + NativeLanguageID : *int
+  {field} + TargetLanguageID : *int
+  {field} + IsActive : bool
+  {field} + PremiumUntil : *time.Time
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "UserVideo" as T_internal_entity_UserVideo <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + YouTubeID : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + LevelCode : string
+  {field} + LastPositionSeconds : int
+  {field} + LastWatchedAt : time.Time
+  {field} + SavedAt : time.Time
+  }
+  class "UserVideoList" as T_internal_entity_UserVideoList <<entity>> {
+  {field} + Items : []UserVideo
+  {field} + Total : int
+  }
+  class "UserYouTubeVideoResult" as T_internal_entity_UserYouTubeVideoResult <<entity>> {
+  {field} + Video : Video
+  {field} + Reused : bool
+  {field} + CaptionImported : bool
+  {field} + CaptionSource : string
+  }
+  class "Video" as T_internal_entity_Video <<entity>> {
+  {field} + ID : int64
+  {field} + Title : string
+  {field} + YouTubeID : string
+  {field} + VideoURL : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + Status : string
+  {field} + Language : VideoLanguage
+  {field} + Level : VideoLevel
+  {field} + Channel : VideoChannel
+  {field} + Topics : []VideoTopic
+  {field} + CaptionAvailability : VideoCaptionAvailability
+  {field} + CreatedAt : time.Time
+  {field} + UpdatedAt : time.Time
+  }
+  class "VideoCaptionAvailability" as T_internal_entity_VideoCaptionAvailability <<entity>> {
+  {field} + CaptionCount : int
+  {field} + HasOriginal : bool
+  {field} + Translations : []VideoCaptionTranslationAvailability
+  }
+  class "VideoCaptionItem" as T_internal_entity_VideoCaptionItem <<entity>> {
+  {field} + ID : int64
+  {field} + SentenceOrder : int
+  {field} + StartTimeMS : int64
+  {field} + EndTimeMS : int64
+  {field} + Text : string
+  }
+  class "VideoCaptionTranslationAvailability" as T_internal_entity_VideoCaptionTranslationAvailability <<entity>> {
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + LanguageName : string
+  {field} + TranslatedCaptionCount : int
+  {field} + IsComplete : bool
+  }
+  class "VideoCaptions" as T_internal_entity_VideoCaptions <<entity>> {
+  {field} + VideoID : int64
+  {field} + LanguageID : int
+  {field} + LanguageCode : string
+  {field} + Items : []VideoCaptionItem
+  {field} + Total : int
+  }
+  class "VideoChannel" as T_internal_entity_VideoChannel <<entity>> {
+  {field} + ID : int
+  {field} + ChannelYouTubeID : string
+  {field} + Name : string
+  {field} + AvatarURL : string
+  }
+  class "VideoFilter" as T_internal_entity_VideoFilter <<entity>> {
+  {field} + LanguageID : *int
+  {field} + LevelID : *int
+  {field} + ChannelID : *int
+  {field} + TopicID : *int
+  {field} + Status : string
+  {field} + Search : string
+  {field} + OnlyActiveChannels : bool
+  {field} + OnlyLearnableLanguages : bool
+  {field} + PerChannelLimit : int
+  {field} + Limit : int
+  {field} + Offset : int
+  }
+  class "VideoInput" as T_internal_entity_VideoInput <<entity>> {
+  {field} + Title : string
+  {field} + YouTubeID : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + Status : string
+  {field} + LanguageID : int
+  {field} + LevelID : int
+  {field} + ChannelID : int
+  {field} + TopicIDs : []int
+  }
+  class "VideoLanguage" as T_internal_entity_VideoLanguage <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + Name : string
+  {field} + FlagEmoji : string
+  }
+  class "VideoLevel" as T_internal_entity_VideoLevel <<entity>> {
+  {field} + ID : int
+  {field} + Code : string
+  {field} + Name : string
+  }
+  class "VideoList" as T_internal_entity_VideoList <<entity>> {
+  {field} + Items : []Video
+  {field} + Total : int
+  }
+  class "VideoState" as T_internal_entity_VideoState <<entity>> {
+  {field} + Watched : bool
+  {field} + Saved : bool
+  {field} + LastPositionSeconds : int
+  }
+  class "VideoTopic" as T_internal_entity_VideoTopic <<entity>> {
+  {field} + ID : int
+  {field} + Slug : string
+  {field} + Name : string
+  {field} + IconURL : string
+  }
+  class "VocabularyTranslation" as T_internal_entity_VocabularyTranslation <<entity>> {
+  {field} + PhoneticOrPinyin : string
+  {field} + PartOfSpeech : string
+  {field} + Meaning : string
+  {field} + Example1Sentence : string
+  {field} + Example1Translation : string
+  {field} + Example2Sentence : string
+  {field} + Example2Translation : string
+  }
+  class "VocabularyTranslationRequest" as T_internal_entity_VocabularyTranslationRequest <<entity>> {
+  {field} + Word : string
+  {field} + SourceLanguageCode : string
+  {field} + SourceLanguageName : string
+  {field} + TargetLanguageCode : string
+  {field} + TargetLanguageName : string
+  }
+  class "YouTubeCaptionImportResult" as T_internal_entity_YouTubeCaptionImportResult <<entity>> {
+  {field} + VideoID : int64
+  {field} + LanguageCode : string
+  {field} + Source : string
+  {field} + ImportedCount : int
+  }
+  class "YouTubeVideoPreview" as T_internal_entity_YouTubeVideoPreview <<entity>> {
+  {field} + YouTubeID : string
+  {field} + Title : string
+  {field} + ThumbnailURL : string
+  {field} + DurationSeconds : int
+  {field} + ChannelYouTubeID : string
+  {field} + ChannelName : string
+  }
+}
+package "internal/gateway" as P_internal_gateway #E0F3F5 {
+  interface "AudioTranscriber" as T_internal_gateway_AudioTranscriber {
+  {method} + Transcribe(ctx context.Context, audio []byte, filename, languageHint string) (entity.AudioTranscription, error)
+  }
+  interface "CaptionTranslator" as T_internal_gateway_CaptionTranslator {
+  {method} + TranslateCaptions(ctx context.Context, input entity.CaptionTranslationRequest) ([]entity.TranslatedCaption, error)
+  }
+  interface "YouTubeProvider" as T_internal_gateway_YouTubeProvider {
+  {method} + PreviewVideo(ctx context.Context, youtubeID string) (entity.YouTubeVideoPreview, error)
+  {method} + DownloadAudio(ctx context.Context, youtubeID string) ([]byte, error)
+  }
+}
+package "internal/gateway/deepseek" as P_internal_gateway_deepseek #E0F3F5 {
+  class "Client" as T_internal_gateway_deepseek_Client {
+  {field} - config : Config
+  {field} - http : *http.Client
+  --
+  {method} + TranslateCaptions(ctx context.Context, input entity.CaptionTranslationRequest) ([]entity.TranslatedCaption, error)
+  {method} - do(ctx context.Context, body []byte) (string, bool, error)
+  {method} + TranslateVocabulary(ctx context.Context, input entity.VocabularyTranslationRequest) (entity.VocabularyTranslation, error)
+  {method} + GenerateQuizzes(ctx context.Context, input entity.QuizGenerationRequest) ([]entity.GeneratedQuiz, error)
+  {method} + GenerateLocalizedContent(ctx context.Context, input entity.LocalizedContentGenerationRequest) (entity.GeneratedLocalizedContent, error)
+  {method} - generateJSON(ctx context.Context, system string, input, target any) error
+  }
+  class "Config" as T_internal_gateway_deepseek_Config {
+  {field} + BaseURL : string
+  {field} + APIKey : string
+  {field} + Model : string
+  {field} + MaxRetries : int
+  }
+}
+package "internal/gateway/groq" as P_internal_gateway_groq #E0F3F5 {
+  class "Client" as T_internal_gateway_groq_Client {
+  {field} - config : Config
+  {field} - http : *http.Client
+  --
+  {method} + Transcribe(ctx context.Context, audio []byte, filename, languageHint string) (entity.AudioTranscription, error)
+  }
+  class "Config" as T_internal_gateway_groq_Config {
+  {field} + BaseURL : string
+  {field} + APIKey : string
+  {field} + Model : string
+  }
+}
+package "internal/gateway/youtubeapi" as P_internal_gateway_youtubeapi #E0F3F5 {
+  class "Provider" as T_internal_gateway_youtubeapi_Provider {
+  {field} - audio : gateway.YouTubeProvider
+  {field} - apiKey : string
+  {field} - client : *http.Client
+  {field} - baseURL : string
+  --
+  {method} + PreviewVideo(ctx context.Context, youtubeID string) (entity.YouTubeVideoPreview, error)
+  {method} + DownloadAudio(ctx context.Context, youtubeID string) ([]byte, error)
+  }
+}
+package "internal/gateway/ytdlp" as P_internal_gateway_ytdlp #E0F3F5 {
+  class "Client" as T_internal_gateway_ytdlp_Client {
+  {field} - baseURL : string
+  {field} - http : *http.Client
+  --
+  {method} + PreviewVideo(ctx context.Context, youtubeID string) (entity.YouTubeVideoPreview, error)
+  {method} + DownloadAudio(ctx context.Context, youtubeID string) ([]byte, error)
+  {method} - getJSON(ctx context.Context, path string, target any) error
+  }
+  class "Provider" as T_internal_gateway_ytdlp_Provider {
+  {field} - binaryPath : string
+  {field} - timeout : time.Duration
+  {field} - maxBytes : int64
+  {field} - potServerURL : string
+  {field} - cookiesFile : string
+  --
+  {method} + PreviewVideo(ctx context.Context, youtubeID string) (entity.YouTubeVideoPreview, error)
+  {method} + DownloadAudio(ctx context.Context, youtubeID string) ([]byte, error)
+  {method} - previewArgs(youtubeID string) []string
+  {method} - audioArgs(youtubeID, tempDir string) []string
+  {method} - potArgs() []string
+  {method} - cookieArgs() []string
+  {method} - run(parent context.Context, args ...string) ([]byte, error)
+  }
+}
+package "internal/repo" as P_internal_repo #F5E7F6 {
+  interface "CaptionRepo" as T_internal_repo_CaptionRepo {
+  {method} + ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+  {method} + CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + ImportCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ImportCaptionsIfEmpty(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ReplaceCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + UpdateCaption(ctx context.Context, videoID, captionID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + DeleteCaption(ctx context.Context, videoID, captionID int64) error
+  {method} + ListCaptionsForTranslation(ctx context.Context, videoID int64, targetLanguageID int, missingOnly bool) ([]entity.Caption, int, error)
+  {method} + UpsertTranslations(ctx context.Context, videoID int64, languageID int, items []entity.CaptionTranslationUpsert) error
+  }
+  interface "LanguageRepo" as T_internal_repo_LanguageRepo {
+  {method} + ListLanguages(ctx context.Context) ([]entity.Language, error)
+  {method} + CreateLanguage(ctx context.Context, language *entity.Language) error
+  {method} + UpdateLanguage(ctx context.Context, language *entity.Language) error
+  {method} + GetLanguage(ctx context.Context, id int) (entity.Language, error)
+  {method} + GetLanguageByCode(ctx context.Context, code string) (entity.Language, error)
+  }
+  interface "UserRepo" as T_internal_repo_UserRepo {
+  {method} + Store(ctx context.Context, user *entity.User) error
+  {method} + GetByID(ctx context.Context, id string) (entity.User, error)
+  {method} + GetByEmail(ctx context.Context, email string) (entity.User, error)
+  {method} + GetByFirebaseUID(ctx context.Context, firebaseUID string) (entity.User, error)
+  {method} + UpdateFirebaseProfile(ctx context.Context, id, username, avatarURL string) error
+  {method} + UpdateLanguages(ctx context.Context, id string, nativeLanguageID, targetLanguageID int) error
+  {method} + ListWatchHistory(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + GetWatchHistory(ctx context.Context, userID string, videoID int64) (entity.UserVideo, bool, error)
+  {method} + GetVideoState(ctx context.Context, userID string, videoID int64) (entity.VideoState, error)
+  {method} + ListWatchLater(ctx context.Context, userID string, limit, offset int) (entity.UserVideoList, error)
+  {method} + UpsertWatchHistory(ctx context.Context, userID string, videoID int64, lastPositionSeconds int) error
+  {method} + RemoveWatchHistory(ctx context.Context, userID string, videoID int64) error
+  {method} + SaveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + RemoveWatchLater(ctx context.Context, userID string, videoID int64) error
+  {method} + CompleteDictation(ctx context.Context, userID string, videoID, captionID int64) (entity.DictationProgress, error)
+  {method} + ListCompletedDictations(ctx context.Context, userID string, videoID int64) (entity.DictationProgressList, error)
+  }
+  interface "VideoRepo" as T_internal_repo_VideoRepo {
+  {method} + ListVideos(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} + GetVideo(ctx context.Context, id int64) (entity.Video, error)
+  {method} + UpsertUserVideo(ctx context.Context, userID string, preview entity.YouTubeVideoPreview, languageID int) (entity.Video, bool, error)
+  {method} + ListUserVideos(ctx context.Context, userID string, limit, offset int) (entity.VideoList, error)
+  {method} + RemoveUserVideo(ctx context.Context, userID string, videoID int64) error
+  {method} + CreateVideo(ctx context.Context, input entity.VideoInput) (entity.Video, error)
+  {method} + UpdateVideo(ctx context.Context, id int64, input entity.VideoInput) (entity.Video, error)
+  {method} + SetVideoStatus(ctx context.Context, id int64, expectedStatus, nextStatus string) (entity.Video, error)
+  {method} + DeleteVideo(ctx context.Context, id int64) error
+  {method} + UpdateVideoLanguage(ctx context.Context, id int64, languageID int) error
+  }
+}
+package "internal/repo/persistent/caption" as P_internal_repo_persistent_caption #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_caption_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+  {method} + CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + ImportCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ImportCaptionsIfEmpty(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} + ReplaceCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput) ([]entity.Caption, error)
+  {method} - storeCaptions(ctx context.Context, videoID int64, inputs []entity.CaptionInput, replace, failIfExists bool) ([]entity.Caption, error)
+  {method} + UpdateCaption(ctx context.Context, videoID, captionID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + DeleteCaption(ctx context.Context, videoID, captionID int64) error
+  {method} + ListCaptionsForTranslation(ctx context.Context, videoID int64, targetLanguageID int, missingOnly bool) ([]entity.Caption, int, error)
+  {method} + UpsertTranslations(ctx context.Context, videoID int64, languageID int, items []entity.CaptionTranslationUpsert) error
+  {method} - getCaption(ctx context.Context, videoID, captionID int64) (entity.Caption, error)
+  {method} - ensureVideo(ctx context.Context, videoID int64) error
+  }
+  interface "scanner" as T_internal_repo_persistent_caption_scanner {
+  {method} + Scan(...any) error
+  }
+}
+package "internal/repo/persistent/video" as P_internal_repo_persistent_video #F5E7F6 {
+  class "Repo" as T_internal_repo_persistent_video_Repo <<repository>> {
+  {field} - <<embed>> : *postgres.Postgres
+  --
+  {method} + ListVideos(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} - listVideosPerChannel(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} + GetVideo(ctx context.Context, id int64) (entity.Video, error)
+  {method} + UpsertUserVideo(ctx context.Context, userID string, preview entity.YouTubeVideoPreview, languageID int) (entity.Video, bool, error)
+  {method} + ListUserVideos(ctx context.Context, userID string, limit, offset int) (entity.VideoList, error)
+  {method} + RemoveUserVideo(ctx context.Context, userID string, videoID int64) error
+  {method} + UpdateVideoLanguage(ctx context.Context, id int64, languageID int) error
+  {method} + CreateVideo(ctx context.Context, input entity.VideoInput) (entity.Video, error)
+  {method} + UpdateVideo(ctx context.Context, id int64, input entity.VideoInput) (entity.Video, error)
+  {method} + SetVideoStatus(ctx context.Context, id int64, expectedStatus, nextStatus string) (entity.Video, error)
+  {method} + DeleteVideo(ctx context.Context, id int64) error
+  }
+  interface "scanner" as T_internal_repo_persistent_video_scanner {
+  {method} + Scan(...any) error
+  }
+}
+package "internal/usecase" as P_internal_usecase #FFF3D9 {
+  interface "Caption" as T_internal_usecase_Caption {
+  {method} + ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+  {method} + CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + ImportSRT(ctx context.Context, videoID int64, original []byte, translations []entity.SRTTranslationFile) ([]entity.Caption, error)
+  {method} + ImportFromYouTube(ctx context.Context, videoID int64, languageCode, mode string) (entity.YouTubeCaptionImportResult, error)
+  {method} + ImportFromAudio(ctx context.Context, videoID int64, audio []byte, filename, languageCode, mode string) (entity.YouTubeCaptionImportResult, error)
+  {method} + GetOriginalCaptions(ctx context.Context, videoID int64) (entity.VideoCaptions, error)
+  {method} + GetTranslatedCaptions(ctx context.Context, userID string, videoID int64) (entity.VideoCaptions, error)
+  {method} + TranslateCaptions(ctx context.Context, videoID int64, targetLanguageID int, mode string) (entity.CaptionTranslationResult, error)
+  {method} + UpdateCaption(ctx context.Context, videoID, captionID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + DeleteCaption(ctx context.Context, videoID, captionID int64) error
+  }
+  interface "Quota" as T_internal_usecase_Quota {
+  {method} + Consume(ctx context.Context, userID string, feature entity.FeatureKey) (entity.QuotaStatus, error)
+  }
+  interface "Video" as T_internal_usecase_Video {
+  {method} + ListVideos(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} + GetVideo(ctx context.Context, id int64) (entity.Video, error)
+  {method} + PreviewYouTubeVideo(ctx context.Context, youtubeURLOrID string) (entity.YouTubeVideoPreview, error)
+  {method} + AddUserYouTubeVideo(ctx context.Context, userID, youtubeURLOrID string) (entity.Video, bool, error)
+  {method} + ListUserVideos(ctx context.Context, userID string, limit, offset int) (entity.VideoList, error)
+  {method} + RemoveUserVideo(ctx context.Context, userID string, videoID int64) error
+  {method} + CreateVideo(ctx context.Context, input entity.VideoInput) (entity.Video, error)
+  {method} + UpdateVideo(ctx context.Context, id int64, input entity.VideoInput) (entity.Video, error)
+  {method} + TransitionVideoStatus(ctx context.Context, id int64, status string) (entity.Video, error)
+  {method} + DeleteVideo(ctx context.Context, id int64) error
+  }
+}
+package "internal/usecase/caption" as P_internal_usecase_caption #FFF3D9 {
+  class "UseCase" as T_internal_usecase_caption_UseCase <<usecase>> {
+  {field} - repo : repo.CaptionRepo
+  {field} - videos : repo.VideoRepo
+  {field} - languages : repo.LanguageRepo
+  {field} - users : repo.UserRepo
+  {field} - youtube : gateway.YouTubeProvider
+  {field} - transcriber : gateway.AudioTranscriber
+  {field} - translator : gateway.CaptionTranslator
+  {field} - translateBatch : int
+  --
+  {method} + GetOriginalCaptions(ctx context.Context, videoID int64) (entity.VideoCaptions, error)
+  {method} + GetTranslatedCaptions(ctx context.Context, userID string, videoID int64) (entity.VideoCaptions, error)
+  {method} - publishedVideo(ctx context.Context, videoID int64) (entity.Video, error)
+  {method} - allCaptions(ctx context.Context, videoID int64) (entity.CaptionList, error)
+  {method} + ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+  {method} + CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + ImportSRT(ctx context.Context, videoID int64, original []byte, translationFiles []entity.SRTTranslationFile) ([]entity.Caption, error)
+  {method} + ImportFromYouTube(ctx context.Context, videoID int64, languageCode, mode string) (entity.YouTubeCaptionImportResult, error)
+  {method} + ImportFromAudio(ctx context.Context, videoID int64, audio []byte, filename, languageCode, mode string) (entity.YouTubeCaptionImportResult, error)
+  {method} + TranslateCaptions(ctx context.Context, videoID int64, targetLanguageID int, mode string) (entity.CaptionTranslationResult, error)
+  {method} + UpdateCaption(ctx context.Context, videoID, captionID int64, input entity.CaptionInput) (entity.Caption, error)
+  {method} + DeleteCaption(ctx context.Context, videoID, captionID int64) error
+  }
+}
+package "internal/usecase/video" as P_internal_usecase_video #FFF3D9 {
+  class "UseCase" as T_internal_usecase_video_UseCase <<usecase>> {
+  {field} - repo : repo.VideoRepo
+  {field} - users : repo.UserRepo
+  {field} - youtube : gateway.YouTubeProvider
+  {field} - quota : usecase.Quota
+  --
+  {method} + AddUserYouTubeVideo(ctx context.Context, userID, youtubeURLOrID string) (entity.Video, bool, error)
+  {method} + ListUserVideos(ctx context.Context, userID string, limit, offset int) (entity.VideoList, error)
+  {method} + RemoveUserVideo(ctx context.Context, userID string, videoID int64) error
+  {method} + ListVideos(ctx context.Context, filter entity.VideoFilter) (entity.VideoList, error)
+  {method} + GetVideo(ctx context.Context, id int64) (entity.Video, error)
+  {method} + PreviewYouTubeVideo(ctx context.Context, youtubeURLOrID string) (entity.YouTubeVideoPreview, error)
+  {method} + CreateVideo(ctx context.Context, input entity.VideoInput) (entity.Video, error)
+  {method} + UpdateVideo(ctx context.Context, id int64, input entity.VideoInput) (entity.Video, error)
+  {method} + TransitionVideoStatus(ctx context.Context, id int64, status string) (entity.Video, error)
+  {method} + DeleteVideo(ctx context.Context, id int64) error
+  }
+}
+package "pkg/postgres" as P_pkg_postgres #EEEEEE {
+  class "Postgres" as T_pkg_postgres_Postgres {
+  {field} - maxPoolSize : int
+  {field} - connAttempts : int
+  {field} - connTimeout : time.Duration
+  {field} + Builder : squirrel.StatementBuilderType
+  {field} + Pool : *pgxpool.Pool
+  --
+  {method} + Close()
+  }
+}
+T_internal_entity_AudioTranscription --> "0..*" T_internal_entity_AudioTranscriptionSegment : Segments
+T_internal_entity_Caption "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_Caption --> "0..*" T_internal_entity_CaptionTranslation : Translations
+T_internal_entity_CaptionInput --> "0..*" T_internal_entity_CaptionTranslationInput : Translations
+T_internal_entity_CaptionList --> "0..*" T_internal_entity_Caption : Items
+T_internal_entity_CaptionTranslation "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : LanguageID
+T_internal_entity_CaptionTranslationRequest --> "0..*" T_internal_entity_CaptionText : Items
+T_internal_entity_DictationProgress "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Caption : CaptionID
+T_internal_entity_DictationProgress "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Video : VideoID
+T_internal_entity_DictationProgressList --> "0..*" T_internal_entity_DictationProgress : Items
+T_internal_entity_GeneratedLocalizedContent --> "0..*" T_internal_entity_GeneratedVocabulary : Vocabulary
+T_internal_entity_LocalizedContentGenerationRequest --> "0..*" T_internal_entity_LearningCaption : Captions
+T_internal_entity_QuizGenerationRequest --> "0..*" T_internal_entity_LearningCaption : Captions
+T_internal_entity_QuotaStatus ..> T_internal_entity_FeatureKey : Feature type
+T_internal_entity_User "0..*" -[#788B83,dashed]-> "0..*" T_internal_entity_Video : user_videos / watch_history / watch_later
+T_internal_entity_User "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : NativeLanguageID
+T_internal_entity_User "0..*" -[#788B83,dashed]-> "0..1" T_internal_entity_Language : TargetLanguageID
+T_internal_entity_User "1" -[#788B83,dashed]-> "0..*" T_internal_entity_DictationProgress : dictation_progress.user_id
+T_internal_entity_UserVideoList --> "0..*" T_internal_entity_UserVideo : Items
+T_internal_entity_UserYouTubeVideoResult --> "1" T_internal_entity_Video : Video
+T_internal_entity_Video "0..*" -[#788B83,dashed]-> "1" T_internal_entity_Language : videos.language_id
+T_internal_entity_Video --> "0..*" T_internal_entity_VideoTopic : Topics
+T_internal_entity_Video --> "1" T_internal_entity_VideoCaptionAvailability : CaptionAvailability
+T_internal_entity_Video --> "1" T_internal_entity_VideoChannel : Channel
+T_internal_entity_Video --> "1" T_internal_entity_VideoLanguage : Language
+T_internal_entity_Video --> "1" T_internal_entity_VideoLevel : Level
+T_internal_entity_VideoCaptionAvailability --> "0..*" T_internal_entity_VideoCaptionTranslationAvailability : Translations
+T_internal_entity_VideoCaptions --> "0..*" T_internal_entity_VideoCaptionItem : Items
+T_internal_entity_VideoList --> "0..*" T_internal_entity_Video : Items
+T_internal_gateway_AudioTranscriber ..> T_internal_entity_AudioTranscription : parameter / result
+T_internal_gateway_CaptionTranslator ..> T_internal_entity_CaptionTranslationRequest : parameter / result
+T_internal_gateway_CaptionTranslator ..> T_internal_entity_TranslatedCaption : parameter / result
+T_internal_gateway_YouTubeProvider ..> T_internal_entity_YouTubeVideoPreview : parameter / result
+T_internal_gateway_deepseek_Client --> "1" T_internal_gateway_deepseek_Config : config
+T_internal_gateway_deepseek_Client ..> T_internal_entity_CaptionTranslationRequest : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_GeneratedLocalizedContent : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_GeneratedQuiz : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_LocalizedContentGenerationRequest : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_QuizGenerationRequest : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_TranslatedCaption : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_VocabularyTranslation : parameter / result
+T_internal_gateway_deepseek_Client ..> T_internal_entity_VocabularyTranslationRequest : parameter / result
+T_internal_gateway_deepseek_Client ..|> T_internal_gateway_CaptionTranslator
+T_internal_gateway_groq_Client --> "1" T_internal_gateway_groq_Config : config
+T_internal_gateway_groq_Client ..> T_internal_entity_AudioTranscription : parameter / result
+T_internal_gateway_groq_Client ..|> T_internal_gateway_AudioTranscriber
+T_internal_gateway_youtubeapi_Provider --> T_internal_gateway_YouTubeProvider : audio
+T_internal_gateway_youtubeapi_Provider ..> T_internal_entity_YouTubeVideoPreview : parameter / result
+T_internal_gateway_youtubeapi_Provider ..|> T_internal_gateway_YouTubeProvider
+T_internal_gateway_ytdlp_Client ..> T_internal_entity_YouTubeVideoPreview : parameter / result
+T_internal_gateway_ytdlp_Client ..|> T_internal_gateway_YouTubeProvider
+T_internal_gateway_ytdlp_Provider ..> T_internal_entity_YouTubeVideoPreview : parameter / result
+T_internal_gateway_ytdlp_Provider ..|> T_internal_gateway_YouTubeProvider
+T_internal_repo_CaptionRepo ..> T_internal_entity_Caption : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_CaptionFilter : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_CaptionInput : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_CaptionList : parameter / result
+T_internal_repo_CaptionRepo ..> T_internal_entity_CaptionTranslationUpsert : parameter / result
+T_internal_repo_LanguageRepo ..> T_internal_entity_Language : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_DictationProgress : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_DictationProgressList : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_User : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_UserVideo : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_UserVideoList : parameter / result
+T_internal_repo_UserRepo ..> T_internal_entity_VideoState : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_Video : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_VideoFilter : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_VideoInput : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_VideoList : parameter / result
+T_internal_repo_VideoRepo ..> T_internal_entity_YouTubeVideoPreview : parameter / result
+T_internal_repo_persistent_caption_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_caption_Repo ..> T_internal_entity_Caption : parameter / result
+T_internal_repo_persistent_caption_Repo ..> T_internal_entity_CaptionFilter : parameter / result
+T_internal_repo_persistent_caption_Repo ..> T_internal_entity_CaptionInput : parameter / result
+T_internal_repo_persistent_caption_Repo ..> T_internal_entity_CaptionList : parameter / result
+T_internal_repo_persistent_caption_Repo ..> T_internal_entity_CaptionTranslationUpsert : parameter / result
+T_internal_repo_persistent_caption_Repo ..|> T_internal_repo_CaptionRepo
+T_internal_repo_persistent_video_Repo --> "0..1" T_pkg_postgres_Postgres : embeds
+T_internal_repo_persistent_video_Repo ..> T_internal_entity_Video : parameter / result
+T_internal_repo_persistent_video_Repo ..> T_internal_entity_VideoFilter : parameter / result
+T_internal_repo_persistent_video_Repo ..> T_internal_entity_VideoInput : parameter / result
+T_internal_repo_persistent_video_Repo ..> T_internal_entity_VideoList : parameter / result
+T_internal_repo_persistent_video_Repo ..> T_internal_entity_YouTubeVideoPreview : parameter / result
+T_internal_repo_persistent_video_Repo ..|> T_internal_repo_VideoRepo
+T_internal_usecase_Caption ..> T_internal_entity_Caption : parameter / result
+T_internal_usecase_Caption ..> T_internal_entity_CaptionFilter : parameter / result
+T_internal_usecase_Caption ..> T_internal_entity_CaptionInput : parameter / result
+T_internal_usecase_Caption ..> T_internal_entity_CaptionList : parameter / result
+T_internal_usecase_Caption ..> T_internal_entity_CaptionTranslationResult : parameter / result
+T_internal_usecase_Caption ..> T_internal_entity_SRTTranslationFile : parameter / result
+T_internal_usecase_Caption ..> T_internal_entity_VideoCaptions : parameter / result
+T_internal_usecase_Caption ..> T_internal_entity_YouTubeCaptionImportResult : parameter / result
+T_internal_usecase_Quota ..> T_internal_entity_FeatureKey : parameter / result
+T_internal_usecase_Quota ..> T_internal_entity_QuotaStatus : parameter / result
+T_internal_usecase_Video ..> T_internal_entity_Video : parameter / result
+T_internal_usecase_Video ..> T_internal_entity_VideoFilter : parameter / result
+T_internal_usecase_Video ..> T_internal_entity_VideoInput : parameter / result
+T_internal_usecase_Video ..> T_internal_entity_VideoList : parameter / result
+T_internal_usecase_Video ..> T_internal_entity_YouTubeVideoPreview : parameter / result
+T_internal_usecase_caption_UseCase --> T_internal_gateway_AudioTranscriber : transcriber
+T_internal_usecase_caption_UseCase --> T_internal_gateway_CaptionTranslator : translator
+T_internal_usecase_caption_UseCase --> T_internal_gateway_YouTubeProvider : youtube
+T_internal_usecase_caption_UseCase --> T_internal_repo_CaptionRepo : repo
+T_internal_usecase_caption_UseCase --> T_internal_repo_LanguageRepo : languages
+T_internal_usecase_caption_UseCase --> T_internal_repo_UserRepo : users
+T_internal_usecase_caption_UseCase --> T_internal_repo_VideoRepo : videos
+T_internal_usecase_caption_UseCase ..> T_internal_entity_Caption : parameter / result
+T_internal_usecase_caption_UseCase ..> T_internal_entity_CaptionFilter : parameter / result
+T_internal_usecase_caption_UseCase ..> T_internal_entity_CaptionInput : parameter / result
+T_internal_usecase_caption_UseCase ..> T_internal_entity_CaptionList : parameter / result
+T_internal_usecase_caption_UseCase ..> T_internal_entity_CaptionTranslationResult : parameter / result
+T_internal_usecase_caption_UseCase ..> T_internal_entity_SRTTranslationFile : parameter / result
+T_internal_usecase_caption_UseCase ..> T_internal_entity_Video : parameter / result
+T_internal_usecase_caption_UseCase ..> T_internal_entity_VideoCaptions : parameter / result
+T_internal_usecase_caption_UseCase ..> T_internal_entity_YouTubeCaptionImportResult : parameter / result
+T_internal_usecase_caption_UseCase ..|> T_internal_usecase_Caption
+T_internal_usecase_video_UseCase --> T_internal_gateway_YouTubeProvider : youtube
+T_internal_usecase_video_UseCase --> T_internal_repo_UserRepo : users
+T_internal_usecase_video_UseCase --> T_internal_repo_VideoRepo : repo
+T_internal_usecase_video_UseCase --> T_internal_usecase_Quota : quota
+T_internal_usecase_video_UseCase ..> T_internal_entity_Video : parameter / result
+T_internal_usecase_video_UseCase ..> T_internal_entity_VideoFilter : parameter / result
+T_internal_usecase_video_UseCase ..> T_internal_entity_VideoInput : parameter / result
+T_internal_usecase_video_UseCase ..> T_internal_entity_VideoList : parameter / result
+T_internal_usecase_video_UseCase ..> T_internal_entity_YouTubeVideoPreview : parameter / result
+T_internal_usecase_video_UseCase ..|> T_internal_usecase_Video
+legend left
+  + exported (Go) / - unexported (Go)
+  --> field / injected dependency / embedding
+  ..|> implicit interface implementation
+  ..> parameter, result or named type
+  Dashed green arrow: ID / SQL association
+  Go embedding does not mean class inheritance.
+endlegend
+@enduml
