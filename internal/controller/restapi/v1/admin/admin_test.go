@@ -209,6 +209,19 @@ type captionsStub struct{}
 func (captionsStub) ListCaptions(context.Context, int64, entity.CaptionFilter) (entity.CaptionList, error) {
 	return entity.CaptionList{Items: []entity.Caption{}}, nil
 }
+func (captionsStub) ExportSRT(_ context.Context, videoID int64, languageID int) (string, error) {
+	if videoID != 10 {
+		return "", entity.ErrVideoNotFound
+	}
+	switch languageID {
+	case 0:
+		return "1\r\n00:00:00,000 --> 00:00:01,500\r\nHello\r\n\r\n", nil
+	case 2:
+		return "1\r\n00:00:00,000 --> 00:00:01,500\r\nXin chào\r\n\r\n", nil
+	default:
+		return "", entity.ErrCaptionTrackNotFound
+	}
+}
 func (captionsStub) CreateCaption(_ context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error) {
 	return entity.Caption{ID: 1, VideoID: videoID, SentenceOrder: input.SentenceOrder, Content: input.Content}, nil
 }
@@ -272,6 +285,47 @@ func performAdminRequest(t *testing.T, app *fiber.App, method, path, token strin
 	require.NoError(t, err)
 
 	return resp
+}
+
+func TestExportCaptionsSRT(t *testing.T) {
+	const route = "/v1/admin/videos/10/captions/export"
+	app := adminTestApp(entity.RoleAdmin)
+	for _, tt := range []struct {
+		name, query, filename, text string
+	}{
+		{name: "original", filename: "video-10-original.srt", text: "Hello"},
+		{name: "translation", query: "?languageId=2", filename: "video-10-translation-2.srt", text: "Xin chào"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			response := performAdminRequest(t, app, http.MethodGet, route+tt.query, "valid-admin-token", nil)
+			defer response.Body.Close()
+			require.Equal(t, http.StatusOK, response.StatusCode)
+			assert.Equal(t, "application/x-subrip; charset=utf-8", response.Header.Get("Content-Type"))
+			assert.Equal(t, `attachment; filename="`+tt.filename+`"`, response.Header.Get("Content-Disposition"))
+			body, err := io.ReadAll(response.Body)
+			require.NoError(t, err)
+			assert.Equal(t, "1\r\n00:00:00,000 --> 00:00:01,500\r\n"+tt.text+"\r\n\r\n", string(body))
+		})
+	}
+	for _, tt := range []struct {
+		name, path, token string
+		app               *fiber.App
+		status            int
+	}{
+		{"no token", route, "", app, http.StatusUnauthorized},
+		{"non admin", route, "valid-admin-token", adminTestApp(entity.RoleUser), http.StatusForbidden},
+		{"invalid language", route + "?languageId=0", "valid-admin-token", app, http.StatusBadRequest},
+		{"empty language", route + "?languageId=", "valid-admin-token", app, http.StatusBadRequest},
+		{"missing translation", route + "?languageId=3", "valid-admin-token", app, http.StatusNotFound},
+		{"missing video", "/v1/admin/videos/11/captions/export", "valid-admin-token", app, http.StatusNotFound},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			response := performAdminRequest(t, tt.app, http.MethodGet, tt.path, tt.token, nil)
+			defer response.Body.Close()
+			assert.Equal(t, tt.status, response.StatusCode)
+			assert.Empty(t, response.Header.Get("Content-Disposition"))
+		})
+	}
 }
 
 func TestCreateVideoRequiresUploadedAudio(t *testing.T) {

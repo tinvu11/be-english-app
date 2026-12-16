@@ -20,6 +20,12 @@ func (u *tracedUseCase) ListCaptions(ctx context.Context, videoID int64, filter 
 	finishSpan(span, err)
 	return items, err
 }
+func (u *tracedUseCase) ExportSRT(ctx context.Context, videoID int64, languageID int) (string, error) {
+	ctx, span := otel.Tracer("usecase.caption").Start(ctx, "CaptionUseCase.ExportSRT")
+	data, err := u.next.ExportSRT(ctx, videoID, languageID)
+	finishSpan(span, err)
+	return data, err
+}
 func (u *tracedUseCase) CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error) {
 	ctx, span := otel.Tracer("usecase.caption").Start(ctx, "CaptionUseCase.CreateCaption")
 	item, err := u.next.CreateCaption(ctx, videoID, input)

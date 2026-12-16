@@ -58,6 +58,7 @@ func NewRoutes(apiV1 fiber.Router, users usecase.User, languages usecase.Languag
 
 	captionRoutes := protected.Group("/videos/:videoId/captions")
 	captionRoutes.Get("/", ctrl.listCaptions)
+	captionRoutes.Get("/export", ctrl.exportCaptions)
 	captionRoutes.Post("/import", ctrl.importCaptions)
 	captionRoutes.Post("/import-youtube", ctrl.importYouTubeCaptions)
 	captionRoutes.Post("/translate", ctrl.translateCaptions)

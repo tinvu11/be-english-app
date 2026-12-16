@@ -52,6 +52,7 @@ var (
 	ErrInvalidVideoTransition       = errors.New("invalid video status transition")
 	ErrConcurrentVideoUpdate        = errors.New("video was updated concurrently")
 	ErrCaptionNotFound              = errors.New("caption not found")
+	ErrCaptionTrackNotFound         = errors.New("caption track not found")
 	ErrCaptionExists                = errors.New("caption sentence order already exists")
 	ErrInvalidCaption               = errors.New("invalid caption")
 	ErrInvalidSRT                   = errors.New("invalid srt file")

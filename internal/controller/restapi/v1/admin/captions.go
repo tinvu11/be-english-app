@@ -113,6 +113,42 @@ func (ctrl *controller) listCaptions(ctx *fiber.Ctx) error {
 	return ctx.JSON(items)
 }
 
+// @Summary Download a caption track as an SRT file
+// @Description Omit languageId for the original track. A translation contains the stored cues for that language.
+// @Tags admin-captions
+// @Produce application/x-subrip
+// @Param videoId path int true "Video ID"
+// @Param languageId query int false "Translation language ID"
+// @Success 200 {file} file
+// @Header 200 {string} Content-Disposition "Attachment filename"
+// @Failure 400,401,403,404,500 {object} errorDoc
+// @Security BearerAuth
+// @Router /admin/videos/{videoId}/captions/export [get]
+func (ctrl *controller) exportCaptions(ctx *fiber.Ctx) error {
+	videoID, err := positiveInt64(ctx.Params("videoId"))
+	if err != nil {
+		return errorResponse(ctx, http.StatusBadRequest, "invalid video id")
+	}
+	languageID := 0
+	track := "original"
+	if ctx.Context().QueryArgs().Has("languageId") {
+		languageID, err = strconv.Atoi(ctx.Query("languageId"))
+		if err != nil || languageID <= 0 {
+			return errorResponse(ctx, http.StatusBadRequest, "invalid translation language id")
+		}
+		track = fmt.Sprintf("translation-%d", languageID)
+	}
+	srt, err := ctrl.captions.ExportSRT(ctx.UserContext(), videoID, languageID)
+	if err != nil {
+		return ctrl.captionError(ctx, err)
+	}
+	filename := fmt.Sprintf("video-%d-%s.srt", videoID, track)
+	ctx.Set(fiber.HeaderContentDisposition, fmt.Sprintf(`attachment; filename="%s"`, filename))
+	ctx.Set(fiber.HeaderContentType, "application/x-subrip; charset=utf-8")
+	ctx.Set(fiber.HeaderCacheControl, "no-store")
+	return ctx.SendString(srt)
+}
+
 // @Summary Import original and translated SRT files
 // @Description Use original_file once; repeat translation_files and translation_language_ids in matching order
 // @Tags admin-captions
@@ -327,6 +363,8 @@ func (ctrl *controller) captionError(ctx *fiber.Ctx, err error) error {
 		return errorResponse(ctx, http.StatusNotFound, "video not found")
 	case errors.Is(err, entity.ErrCaptionNotFound):
 		return errorResponse(ctx, http.StatusNotFound, "caption not found")
+	case errors.Is(err, entity.ErrCaptionTrackNotFound):
+		return errorResponse(ctx, http.StatusNotFound, "caption track not found")
 	case errors.Is(err, entity.ErrCaptionExists):
 		return errorResponse(ctx, http.StatusConflict, "caption sentence order already exists")
 	case errors.Is(err, entity.ErrYouTubeProviderFailed), errors.Is(err, entity.ErrAudioDownloadFailed):

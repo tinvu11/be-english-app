@@ -89,6 +89,7 @@ type (
 	// Caption manages source captions, pronunciation guides and translations.
 	Caption interface {
 		ListCaptions(ctx context.Context, videoID int64, filter entity.CaptionFilter) (entity.CaptionList, error)
+		ExportSRT(ctx context.Context, videoID int64, languageID int) (string, error)
 		CreateCaption(ctx context.Context, videoID int64, input entity.CaptionInput) (entity.Caption, error)
 		ImportSRT(ctx context.Context, videoID int64, original []byte, translations []entity.SRTTranslationFile) ([]entity.Caption, error)
 		ImportFromYouTube(ctx context.Context, videoID int64, languageCode, mode string) (entity.YouTubeCaptionImportResult, error)

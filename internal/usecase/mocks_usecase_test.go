@@ -891,6 +891,21 @@ func (mr *MockCaptionMockRecorder) DeleteCaption(ctx, videoID, captionID any) *g
 	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "DeleteCaption", reflect.TypeOf((*MockCaption)(nil).DeleteCaption), ctx, videoID, captionID)
 }
 
+// ExportSRT mocks base method.
+func (m *MockCaption) ExportSRT(ctx context.Context, videoID int64, languageID int) (string, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "ExportSRT", ctx, videoID, languageID)
+	ret0, _ := ret[0].(string)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// ExportSRT indicates an expected call of ExportSRT.
+func (mr *MockCaptionMockRecorder) ExportSRT(ctx, videoID, languageID any) *gomock.Call {
+	mr.mock.ctrl.T.Helper()
+	return mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "ExportSRT", reflect.TypeOf((*MockCaption)(nil).ExportSRT), ctx, videoID, languageID)
+}
+
 // GetOriginalCaptions mocks base method.
 func (m *MockCaption) GetOriginalCaptions(ctx context.Context, videoID int64) (entity.VideoCaptions, error) {
 	m.ctrl.T.Helper()
